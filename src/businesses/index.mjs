@@ -75,6 +75,7 @@ import { TOP_KEYWORDS as DJ_TOP_KEYWORDS, AD_KEYWORDS as DJ_AD_KEYWORDS, AD_KEYW
 import { TOP_KEYWORDS as WL_TOP_KEYWORDS, AD_KEYWORDS as WL_AD_KEYWORDS, AD_KEYWORDS_TOTAL as WL_AD_KEYWORDS_TOTAL, AD_SPEND as WL_AD } from './woodlands-usa.adspend.mjs';
 import { TOP_KEYWORDS as SB_TOP_KEYWORDS, AD_KEYWORDS as SB_AD_KEYWORDS, AD_KEYWORDS_TOTAL as SB_AD_KEYWORDS_TOTAL, AD_SPEND as SB_AD } from './songbird-specialties.adspend.mjs';
 import { linePct, lineUsd, monthUsd } from '../lib/pct.mjs';
+import { HORL_PROFILE } from './horl.entry.mjs';
 
 /* Spite House's September 2026 unit economics — the one place the margin, the
    landed-cost table and the backend seed's COST_LINES (seed-spite-house-games.ts)
@@ -468,6 +469,7 @@ import { HIGHMARK_BREAKDOWN, highmarkPhoto } from './highmark-collective.breakdo
 import { MOUNT_CLEVEREST_BREAKDOWN, mountCleverestPhoto } from './mount-cleverest.breakdown.mjs';
 
 /** @type {Record<string, import('./types').Profile>} */
+
 export const PROFILES = {
   'dummy-widgets': {
     intro:
@@ -15384,6 +15386,8 @@ export const PROFILES = {
       { type: 'validation-launch' },
     ],
   },
+
+  horl: HORL_PROFILE,
 };
 
 export function profileFor(slug) {
