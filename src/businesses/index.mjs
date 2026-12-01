@@ -13042,6 +13042,7 @@ export const PROFILES = {
     ],
   },
   'tales': {
+    monthlyPerformance: 'ttm-average',
     /* 🚨 No headline copy here. The title, subtitle and snapshot month live on
        the Business row (backend prisma/seed-tales-headline.ts, from
        waithowmuch-research research/tales/headline.json, awaiting the owner's

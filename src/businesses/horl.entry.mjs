@@ -175,6 +175,7 @@ const adKeywordsTable = (rows, total, line) => {
      a COPY-MAKER'S price (a China-made look-alike kit), MODELLED, not HORL's own
      cost: profit is a ceiling and confidence is LOW. */
   export const HORL_PROFILE = {
+    monthlyPerformance: 'ttm-average',
     headline: {
       image: {
         src: horlPhoto('B08JYKN185'),

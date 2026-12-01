@@ -65,6 +65,7 @@ export function peltoProfile({ adKeywordsTable, topSpend }) {
        waithowmuch-research research/pelto/headline.json (a DRAFT awaiting the
        owner's review) — and the page reads them from the row alone. The image
        is the survival kit's listing photo, B0DWDSKX8P, the best seller. */
+    monthlyPerformance: 'ttm-average',
     headline: {
       image: {
         src: peltoPhoto('B0DWDSKX8P'),

@@ -430,6 +430,14 @@ export type Profile = {
   /** Rendered under the name, above the figures. */
   intro?: string;
   /**
+   * What the "Monthly performance" card shows. Omitted or "latest": the
+   * Business row's latest published month (the default, see TopMetrics).
+   * "ttm-average": the average of the last 12 months of the metric series,
+   * with the margin taken on the 12-month totals. Falls back to "latest" when
+   * the series has fewer than 12 months with both revenue and profit.
+   */
+  monthlyPerformance?: "latest" | "ttm-average";
+  /**
    * What the profile adds to the headline — the image, and nothing else.
    *
    * 🚨 The headline COPY is not authored here. Its title, subtitle and

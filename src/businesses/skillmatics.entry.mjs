@@ -199,6 +199,7 @@ const skTab = (id, label, sharePct, spec) => ({
 });
 
 export const skillmaticsProfile = ({ adKeywordsTable, topSpend }) => ({
+  monthlyPerformance: 'ttm-average',
   headline: {
     image: {
       src: skPhoto('B0CCYHWHXC'),

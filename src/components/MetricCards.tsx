@@ -469,6 +469,26 @@ export function TopMetrics({
     (monthlyRevenue && monthlyProfit !== null ? (monthlyProfit / monthlyRevenue) * 100 : null);
   const monthBasis = b.latestPeriod ? monthLabel(b.latestPeriod) : "Latest published month";
 
+  /* A profile can ask for the last twelve months averaged instead of the
+     latest month (profile.monthlyPerformance = "ttm-average"): a peak month
+     (Black Friday, Christmas) overstates a seasonal business. The margin is
+     total profit over total revenue across the SAME twelve months, never an
+     average of monthly percentages. Fewer than twelve months with both
+     figures falls back to the latest month, and the basis line always says
+     which one the card is showing. */
+  const last12 = metrics.slice(-12);
+  const averaged =
+    profile?.monthlyPerformance === "ttm-average" &&
+    last12.length === 12 &&
+    last12.every((p) => p.revenue !== null && p.profit !== null)
+      ? {
+          revenue: sum(last12.map((p) => p.revenue as number)) / 12,
+          profit: sum(last12.map((p) => p.profit as number)) / 12,
+          margin: (sum(last12.map((p) => p.profit as number)) / sum(last12.map((p) => p.revenue as number))) * 100,
+          basis: `Average of the last 12 months · ${monthLabel(last12[0]!.periodStart)} – ${monthLabel(last12[11]!.periodStart)}`,
+        }
+      : null;
+
   const timeline =
     profile?.blocks.find((blk): blk is Extract<Block, { type: "timeline" }> => blk.type === "timeline")?.items ?? [];
   const derived = derivedFacts({ business: b, metrics, series, profile, base: caseBase });
@@ -485,10 +505,22 @@ export function TopMetrics({
     <section data-glance="" aria-label="Key figures">
       <div data-cards="">
         <MonthlyCard
-          revenue={monthlyRevenue === null ? "—" : exactMoney(Math.round(monthlyRevenue), b.currency)}
-          profit={monthlyProfit === null ? "—" : exactMoney(Math.round(monthlyProfit), b.currency)}
-          margin={percent(margin)}
-          basis={monthBasis}
+          revenue={
+            averaged
+              ? exactMoney(Math.round(averaged.revenue), b.currency)
+              : monthlyRevenue === null
+                ? "—"
+                : exactMoney(Math.round(monthlyRevenue), b.currency)
+          }
+          profit={
+            averaged
+              ? exactMoney(Math.round(averaged.profit), b.currency)
+              : monthlyProfit === null
+                ? "—"
+                : exactMoney(Math.round(monthlyProfit), b.currency)
+          }
+          margin={percent(averaged ? averaged.margin : margin)}
+          basis={averaged ? averaged.basis : monthBasis}
           link={n ? { href: chartHref, label: "View the figures" } : undefined}
         />
         {/* What it took to start and how long it has been going: the two
