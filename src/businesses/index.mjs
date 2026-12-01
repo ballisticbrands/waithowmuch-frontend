@@ -466,6 +466,7 @@ const otBand = (m) => `${monthUsd(m.low)}–${monthUsd(m.high)} a month`;
 const OT_BLEND = { cogs: 13.834, tariff: 3.01, freight: 3.294, fba: 28.093 };
 import { HIGHMARK_BREAKDOWN, highmarkPhoto } from './highmark-collective.breakdown.mjs';
 import { MOUNT_CLEVEREST_BREAKDOWN, mountCleverestPhoto } from './mount-cleverest.breakdown.mjs';
+import { peltoProfile } from './pelto.entry.mjs';
 
 /** @type {Record<string, import('./types').Profile>} */
 export const PROFILES = {
@@ -15384,6 +15385,9 @@ export const PROFILES = {
       { type: 'validation-launch' },
     ],
   },
+
+  /* Pelto: the whole profile lives in pelto.entry.mjs (waithowmuch-research research/pelto/). */
+  pelto: peltoProfile({ adKeywordsTable, topSpend }),
 };
 
 export function profileFor(slug) {
