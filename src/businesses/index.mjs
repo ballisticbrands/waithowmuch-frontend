@@ -74,6 +74,8 @@ import { TOP_KEYWORDS as DT_TOP_KEYWORDS, AD_KEYWORDS as DT_AD_KEYWORDS, AD_KEYW
 import { TOP_KEYWORDS as DJ_TOP_KEYWORDS, AD_KEYWORDS as DJ_AD_KEYWORDS, AD_KEYWORDS_TOTAL as DJ_AD_KEYWORDS_TOTAL, AD_SPEND as DJ_AD } from './doctor-jupiter.adspend.mjs';
 import { TOP_KEYWORDS as WL_TOP_KEYWORDS, AD_KEYWORDS as WL_AD_KEYWORDS, AD_KEYWORDS_TOTAL as WL_AD_KEYWORDS_TOTAL, AD_SPEND as WL_AD } from './woodlands-usa.adspend.mjs';
 import { TOP_KEYWORDS as SB_TOP_KEYWORDS, AD_KEYWORDS as SB_AD_KEYWORDS, AD_KEYWORDS_TOTAL as SB_AD_KEYWORDS_TOTAL, AD_SPEND as SB_AD } from './songbird-specialties.adspend.mjs';
+import { TOP_KEYWORDS as TALES_TOP_KEYWORDS, AD_KEYWORDS as TALES_AD_KEYWORDS, AD_KEYWORDS_TOTAL as TALES_AD_KEYWORDS_TOTAL, AD_SPEND as TALES_AD } from './tales.adspend.mjs';
+import { TALES_BREAKDOWN, talesPhoto } from './tales.breakdown.mjs';
 import { linePct, lineUsd, monthUsd } from '../lib/pct.mjs';
 import { HORL_PROFILE } from './horl.entry.mjs';
 
@@ -221,6 +223,21 @@ const DT_COST = {
 };
 const dtBand = (m) => `${monthUsd(m.low)}–${monthUsd(m.high)} a month`;
 const DT_AD_PER_SALE = +((DT_COST.price * DT_AD.ratePct.central) / 100).toFixed(2);
+
+/* TALES' November 2026 unit economics: pnl.json lines at $39 — the backend seed's
+   COST_LINES (seed-tales.ts, generated from the same file). make is MODELLED, not
+   a quote; the tariff is ASSUMED; advertising is TALES_AD, never typed. */
+const TALES_COST = {
+  price: 39,
+  make: 2.5, makePct: 6.41,
+  tariff: 0.5, tariffPct: 1.282,
+  freight: 0.25, freightPct: 0.651, // 0.000511 cbm × $496.67
+  fba: 5.06, fbaPct: 12.974,
+  referral: 5.85,
+  landed: 3.25, // make + tariff + freight ($3.254)
+};
+const talesBand = (m) => `${monthUsd(m.low)}–${monthUsd(m.high)} a month`;
+const TALES_AD_PER_SALE = +((TALES_COST.price * TALES_AD.ratePct.central) / 100).toFixed(2);
 
 /* Doctor Jupiter's listing photos, by ASIN, from our bucket (products/doctor-jupiter/).
    Values are the content hashes the upload printed; keyed by ASIN so no row types
@@ -13022,6 +13039,458 @@ export const PROFILES = {
       },
       { type: 'validation-strategy' },
       { type: 'validation-launch', landedHref: '/business/draft-top/margin/#landed-cost' },
+    ],
+  },
+  'tales': {
+    /* 🚨 No headline copy here. The title, subtitle and snapshot month live on
+       the Business row (backend prisma/seed-tales-headline.ts, from
+       waithowmuch-research research/tales/headline.json, awaiting the owner's
+       review) and the page reads them from the row alone. The image is the
+       Family Edition, B0DT3P6M5Q, the hero listing. */
+    headline: {
+      image: {
+        src: talesPhoto('B0DT3P6M5Q'),
+        alt: 'The TALES 150 Conversation Cards Family Edition: a yellow deck box with the TALES name and a family illustration, tied with a red ribbon',
+      },
+    },
+
+    valuation: {
+      inputs: {
+        answers: {
+          /* INFERENCES from the public record. */
+          primaryMethod: 'private_label',
+          /* Flagship: the Family Edition is the largest listing, but the
+             editions together are the business. */
+          catalogStructure: 'flagship',
+          /* Level 3, an inference: their own question sets and art on a
+             standard card format. No mould, no patent read. */
+          diffTooling: 'no',
+          diffCustom: 'yes',
+          /* A READ: a Brand Store at /stores/TALES, gated behind Brand
+             Registry enrolment. Which company holds the registration is not
+             known (see Brand owner). */
+          brandRegistry: 'yes',
+        },
+        derived: {
+          /* RULE 1: the Couples edition B0DMTRVWLH, Keepa listedSince 2024-11-12. */
+          sellingSince: '2024-11-12',
+          /* Sum of the ratings on the thirteen badged listings (Keepa, 2026-12-01). */
+          reviewTotal: 3186,
+          ratingWeighted: 4.5,
+          sellerFeedbackPct: 96,
+          channels: 'fba',
+          /* RULE 2. A Canada seller account exists with 0 ratings. */
+          topMarketplaceSharePct: 100,
+          marketplaces: ['US', 'CA'],
+          /* From score-valuation.mjs, never typed. */
+          peakMonthSharePct: 20.33,
+          /* RULE 3: offAmazonSharePct unset. tales.com is real and unsized. */
+        },
+      },
+      basis:
+        'Trailing-twelve net profit at a modelled multiple. TALES on Amazon US only — the brand’s own store at tales.com is excluded.',
+      note: 'Base 2.6, adjusted by what the public record supports.',
+    },
+
+    facts: [
+      { label: 'SKUs', value: '20', note: 'Twelve English editions carry a sold badge; the rest are bundles, two-packs and four Spanish editions listed in November 2026', info: 'skus' },
+      {
+        label: 'Category',
+        value: 'Toys & Games › Games & Accessories › Card Games › Dedicated Deck Card Games',
+        note: 'The hero listing’s breadcrumb',
+        info: 'category',
+        wide: true,
+      },
+      { label: 'Product reviews', value: '1,151', note: 'On the Family Edition; each edition has its own pool', info: 'reviews' },
+      { label: 'Product rating', value: '4.5★', note: 'Family Edition', info: 'rating' },
+      { label: 'Seller feedback', value: '96%', note: 'Over 193 ratings', info: 'sellerFeedback' },
+      { label: 'Sourcing', value: 'Private label', note: 'Their own questions and art on a standard card format; the printer is not named — an inference', info: 'sourcing', text: true, learnMore: '/business-attributes/' },
+      { label: 'Catalogue', value: 'Flagship + complementary', note: 'One deck format in a dozen editions; the Family Edition is the largest — an inference', info: 'catalogue', text: true, learnMore: '/business-attributes/' },
+      { label: 'Differentiation', value: 'Level 3', note: 'Their own question sets and artwork; no tooling or patent was read — an inference', info: 'differentiation', text: true, learnMore: '/business-attributes/' },
+      { label: 'Channels', value: 'Amazon US, own store', info: 'channels' },
+    ],
+
+    selling: {
+      'amazon-domestic': {
+        status: 'yes',
+        note: 'The only channel with a number behind it. The Amazon seller holds the buy box on its listings and Amazon sells none of them, apart from one offer on the Couples edition.',
+      },
+      'amazon-international': {
+        status: 'unchecked',
+        note: 'A seller account exists on Amazon Canada with no ratings; no Canadian listing was measured. None on the UK or Germany.',
+      },
+      'own-store': {
+        status: 'yes',
+        note: 'tales.com is a Shopify store selling the same decks at $39 against a $60 compare-at price, digital versions at $24.99 and bundles. Its sales are not counted here, and it belongs to Tales.com, Inc., not the Amazon seller.',
+      },
+      fba: {
+        status: 'yes',
+        note: 'The buy box is fulfilled by Amazon on every badged listing: the margin charges Amazon’s pick-and-pack fee.',
+      },
+      'vendor-1p': { status: 'no', note: 'Amazon holds none of the buy box on the badged listings.' },
+      'private-label': {
+        status: 'yes',
+        note: 'Their own brand, questions and art, on listings where resellers hold a small share. Who prints the decks is not named.',
+      },
+      'brand-registry': {
+        status: 'yes',
+        note: 'A Brand Store at /stores/TALES, which Amazon gates behind Brand Registry enrolment.',
+      },
+    },
+
+    intro:
+      'TALES sells decks of 150 conversation questions in a dozen editions, from Family and Couples to Teens, Friends and sports debates, for $39 each. A Utah seller account sells them on Amazon; a Provo company runs the brand’s own store.',
+
+    blocks: [
+      { type: 'heading', text: 'A deck of questions, in a dozen editions' },
+      {
+        type: 'prose',
+        text:
+          'Each deck is 150 question cards in a box, and the edition is the audience: Family, Kids, Teens, Friends, Couples, Life Story, Women’s, and in August 2026 a second volume of Family and Couples and three debate decks for movie, sports and music fans. Four Spanish editions followed in November 2026. They share one Amazon listing family and one price, $39, which has held across every edition for the whole of the series.',
+      },
+      {
+        type: 'prose',
+        text:
+          'The brand’s own site tells the origin as a family story: a founder interviewed his 97-year-old grandmother, then teamed up with a friend. The questions are the product, so a new edition is a new set of questions and a new cover, not a new factory. Reviewers praise the card and box quality; the complaints are about shipping times.',
+      },
+      {
+        type: 'images',
+        items: [
+          { src: talesPhoto('B0DT3P6M5Q'), alt: 'The Family Edition deck box' },
+          { src: talesPhoto('B0DMTRVWLH'), alt: 'The Couples Edition deck box' },
+          { src: talesPhoto('B0FT71Q8G6'), alt: 'The Kids Edition deck box' },
+        ],
+        caption: 'Three of the editions, as the brand’s own Amazon listings show them.',
+      },
+
+      { type: 'section', id: 'timeline', title: 'Timeline', group: 'Overview' },
+      {
+        type: 'lede',
+        text: 'Two editions in November 2024, a family of editions a year later, and a November that sold more than any month before it.',
+      },
+      {
+        type: 'timeline',
+        items: [
+          { when: '20 Apr 2024', tag: 'Brand', what: 'TALES is filed as a trademark for card games', detail: 'Serial 98510810, by Tales.com, Inc. of Provo, Utah, in class 28. Its registration status was not confirmed.' },
+          { when: '12 Nov 2024', tag: 'Amazon', what: 'The Couples edition is listed', detail: 'The first listing in the catalogue, followed a week later by the Life Story edition.' },
+          { when: '25 Nov 2024', tag: 'Web', what: 'The first deck goes up on tales.com', detail: 'The Family Edition, on the brand’s Shopify store.' },
+          { when: '9 Dec 2024', tag: 'Amazon', what: 'The seller account appears', detail: 'Tales Inc, trading as Tales Jungle LLC, Orem, Utah.' },
+          { when: '15 Jan 2025', tag: 'Amazon', what: 'The Family Edition is listed', detail: 'B0DT3P6M5Q, the listing that is the hero today.' },
+          { when: '30 Jun 2025', tag: 'Amazon', what: 'The first month over 5,000 sold', detail: 'Up from 2,100 in May, on three badged listings.' },
+          { when: '29 Sep 2025', tag: 'Amazon', what: 'Kids, Teens and Friends are listed', detail: 'Three editions on one day, the start of the family of editions.' },
+          { when: '31 Dec 2025', tag: 'Amazon', what: 'The first Christmas: 37,000 sold', detail: 'Seven listings carry a badge. The weakest month in the series against the listing’s sales rank, so treat it as the least certain.' },
+          { when: '28 Feb 2026', tag: 'Amazon', what: 'A second peak at Valentine’s', detail: '24,200 sold, led by the Couples edition.' },
+          { when: '24 Aug 2026', tag: 'Amazon', what: 'Eight more editions are listed', detail: 'Family and Couples Volume 2, the Women’s edition and three debate decks.' },
+          { when: '30 Nov 2026', tag: 'Amazon', what: '45,250 sold in November', detail: 'The biggest month in the series, with Black Friday in it; the hero listing’s badge went from 6,000 to 20,000.' },
+        ],
+      },
+
+      { type: 'section', id: 'revenue', title: 'Revenue', group: 'What it earns' },
+      {
+        type: 'prose',
+        text:
+          'Sales rose from a few hundred decks in January 2025 to the teens of thousands by autumn, and have not had a quiet month since: apart from the two gifting peaks, every month of 2026 sold between 6,000 and 20,000. About two thirds of each month is kept after Amazon’s two fees, a cost to make that nobody quoted, an assumed tariff and almost no Amazon advertising.',
+      },
+      {
+        type: 'prose',
+        text:
+          'The series is a floor twice over. Each point is Amazon’s own “bought in past month” badge on each listing at a month end, which Amazon rounds down, priced at $39. And the thirteen listings are one variation family sharing one sales rank, so the badges are read per edition and not checked against a family total. Against the hero’s sales rank the series holds up in every month but one: December 2025 shows more decks than its rank of that month supports, and is the weakest point on the chart.',
+      },
+      { type: 'chart' },
+      {
+        type: 'marketplaces',
+        title: 'Which Amazon marketplaces it sells in',
+        intro: 'Everything measured is Amazon US.',
+        items: [
+          { label: 'Amazon United States', short: 'US', share: 100 },
+          { label: 'Amazon Canada', short: 'CA', share: 0, note: 'A seller account with no ratings; no Canadian listing was measured' },
+          { label: 'Amazon UK and Germany', short: 'UK, DE', share: 0, note: 'No seller account' },
+        ],
+        note: 'Shares of the latest month’s Amazon revenue.',
+      },
+      {
+        type: 'breakdown',
+        intro: 'The Family Edition is 44% of the month, and seven editions carry nearly all of the rest.',
+        items: TALES_BREAKDOWN,
+        note:
+          '“Sold / mo” is Amazon’s own badge at the month end, a band, hence n+. Revenue is that band times each listing’s buy box, so every row is a floor. Three listings carry no badge and count as zero: two bundles and the Spanish editions listed in November. Resellers hold between 0% and 20% of the buy box on the editions and the sales through their offers are counted here, since the units came from the same listings.',
+      },
+      {
+        type: 'callout',
+        text:
+          'Revenue is a floor and profit is a ceiling. The profit rests on a cost to make that came from public price lists, not from a quote to this brand, and November is the peak month, a fifth of the trailing year.',
+      },
+
+      { type: 'section', id: 'how-it-sells', title: 'How it sells', group: 'What it earns', asOf: true },
+      {
+        type: 'lede',
+        text: 'Amazon is the measured part. The brand’s own store sells the same decks at the same price and nobody publishes its numbers.',
+      },
+      {
+        type: 'prose',
+        text:
+          'On Amazon every badged listing ships from Amazon’s warehouses, fulfilled for Tales Inc. Off it, tales.com sells the same physical decks at $39 against a crossed-out $60, digital versions at $24.99 and bundles at 20% to 40% off, and runs advertorial pages that tell visitors the Kids edition “went viral with parents”. A reader should treat the Amazon number as one channel of a business with a second one that is not sized.',
+      },
+      { type: 'selling' },
+
+      { type: 'section', id: 'margin', title: 'Margin breakdown', group: 'What it earns', asOf: true },
+      {
+        type: 'lede',
+        text:
+          'Of a $39 deck, close to two thirds is left once Amazon’s two fees, the cost to make it, a tariff and advertising are paid — on a cost to make that is a price list read, not a quote, and a tariff that assumes China.',
+      },
+      {
+        type: 'prose',
+        text:
+          'There is one product to cost, because every edition is the same 150-card deck in the same box from the same kind of printer, and the Family Edition alone is under half of the month. Amazon’s fees are read for the hero listing. The cost to make is not. Nobody has quoted this brand, so it rests on public prices for 150-card decks and a printer’s published rate card, read in December 2026, with a request filed so a real quote can replace it.',
+      },
+      {
+        type: 'table',
+        id: 'cogs-breakdown',
+        caption: 'COGS — what a 150-card deck costs to make',
+        attribution: 'alibaba',
+        columns: ['Supplier', 'Track record', 'Buyer rating', 'Sold on Alibaba', 'MOQ', 'Unit price', 'Lead time'],
+        rows: [
+          ['Alibaba listing, supplier not named — custom 150 relationship card game', '—', '—', '—', '250 pieces', '$1.79–2.96', '—'],
+          ['Qin Printing — 100-card deck, delivered duty paid, 3,000 tier', '—', '—', '—', '200 pieces', '$1.93–2.49', '—'],
+          ['Our figure, not a quote — the cost to make used below', '', '', '', '', lineUsd(TALES_COST.make), ''],
+        ],
+        note:
+          'Nothing here is a quote to TALES. The listing prices a 150-card relationship deck at $2.96 for 250, $2.01 for 3,000 and $1.79 for 5,000 and over; its box and stock are unknown and the page would not load in full. Qin’s published prices are for 100 cards, delivered duty paid, so freight and tariff are inside them: $1.93 tuck box and $2.49 rigid box at 3,000. A deeper rigid box for 150 cards runs towards $4.50 at 1,000. At the roughly 20,000 decks a month this brand sells, the top tiers apply, so $2.50 is a middle figure, and the range the page carries is $1.80 to $4.50. An Accio request is filed for a real quote.',
+      },
+      {
+        type: 'table',
+        id: 'shipping-breakdown',
+        caption: 'Shipping — what it costs to move one deck',
+        attribution: 'freightos',
+        noteColumns: [2],
+        columns: ['Input', 'Figure', 'Where it comes from'],
+        rows: [
+          ['Carton', '9.6 × 7.4 × 7.2 cm, 0.37 kg', 'Keepa’s package for B0DT3P6M5Q, the Family Edition; the other editions pack within a few millimetres'],
+          ['Volume', '0.00051 cbm', 'The carton, in cubic metres'],
+          ['Rate', '$497 / cbm', 'Less-than-container-load, China → US West Coast, door to door'],
+          ['Shipping, per unit', '$0.25', '0.00051 cbm × $497'],
+        ],
+        note:
+          'The rate is the low end of Freightos’ door-to-door band, customs clearance and delivery included and duty excluded. At this brand’s volume a full container would cost less per deck; where the decks are made is not known.',
+      },
+      {
+        type: 'table',
+        id: 'landed-cost',
+        caption: 'Landed cost — production, duty and shipping, per deck',
+        noteColumns: [2],
+        columns: ['Line', 'Per unit', 'From'],
+        rows: [
+          ['Production', lineUsd(TALES_COST.make), 'Our figure from public price lists — COGS table above'],
+          ['Tariff', lineUsd(TALES_COST.tariff), '20% of the cost to make, assuming China origin — the tariff line below'],
+          ['Shipping', lineUsd(TALES_COST.freight), 'The hero’s carton at $497/cbm — shipping table above'],
+          ['Landed cost', `$${TALES_COST.landed.toFixed(2)}`, 'What one deck costs to reach Amazon’s door, before it sells'],
+        ],
+        note:
+          'The first three cost lines of the breakdown below, added up: $3.25 is 8.3% of the $39 price ($3.254 unrounded). It does not include Amazon’s fees. “Test it first” prices its first order on this same figure.',
+      },
+      {
+        type: 'margin',
+        basis: { label: 'Selling price', value: TALES_COST.price },
+        lines: [
+          {
+            label: 'Cost of goods',
+            key: 'cogs',
+            pct: -TALES_COST.makePct,
+            amount: TALES_COST.make,
+            detail:
+              'Our figure, $2.50, between a 150-card listing’s top tier ($1.79 at 5,000) and a printer’s published rate scaled to 150 cards. It is not a quote to TALES: at $1.80 the margin before ads would be 66%, at $4.50 for a rigid box 57%.',
+            links: [
+              { label: 'See landed cost above', href: '#landed-cost' },
+              { label: 'See COGS breakdown above', href: '#cogs-breakdown' },
+            ],
+          },
+          {
+            label: 'Tariff',
+            pct: -TALES_COST.tariffPct,
+            amount: TALES_COST.tariff,
+            detail:
+              'Assumed: 20% of the cost to make, the rate this site uses for goods made in China. Where TALES prints is not known. A printer’s 2026 guide puts the rate on printed cards nearer 12.5%, which would make this line 31 cents; made in the USA it would be zero.',
+            links: [
+              { label: 'See COGS breakdown above', href: '#cogs-breakdown' },
+              { label: 'See landed cost above', href: '#landed-cost' },
+            ],
+          },
+          {
+            label: 'Shipping',
+            pct: -TALES_COST.freightPct,
+            amount: TALES_COST.freight,
+            detail: 'The hero’s own carton at a read sea-freight rate from China, door to door, on the same assumed origin as the tariff.',
+            links: [
+              { label: 'See shipping breakdown above', href: '#shipping-breakdown' },
+              { label: 'See landed cost above', href: '#landed-cost' },
+            ],
+          },
+          {
+            label: 'Amazon referral fee',
+            pct: -15,
+            amount: TALES_COST.referral,
+            detail: 'Amazon’s published Toys & Games rate, a flat 15%; 15% in Keepa for the hero listing.',
+            links: [{ label: 'Amazon’s referral fees by category', href: 'https://sell.amazon.com/pricing' }],
+          },
+          {
+            /* Keepa product record for B0DT3P6M5Q, read 2026-12-01: package
+               96 × 74 × 72 mm, 372 g; fbaFees.pickAndPackFee 506 cents. */
+            label: 'FBA fulfilment',
+            pct: -TALES_COST.fbaPct,
+            amount: TALES_COST.fba,
+            emphasis: true,
+            detail:
+              'Size tier: Large Standard. The best seller’s box, the Family Edition B0DT3P6M5Q, is 3.78 × 2.91 × 2.83 in and 13.1 oz — the 2.83 in is far over Small Standard’s 0.75 in limit — and Amazon charges $5.06 to pick and pack it.',
+            links: [{ label: 'All of Amazon’s size tiers, explained', href: 'https://sellercentral.amazon.com/help/hub/reference/external/GG5KW835AHDJCH8W?locale=en-US' }],
+          },
+          {
+            label: 'Advertising',
+            pct: -TALES_AD.ratePct.central,
+            amount: TALES_AD_PER_SALE,
+            detail: `Modelled, not observed: about ${monthUsd(TALES_AD.monthlyUsd.central)} a month, ${linePct(TALES_AD.ratePct.central)} of November’s revenue (band ${talesBand(TALES_AD.monthlyUsd)}). A floor: it cannot see ads on product pages, automatic campaigns, Sponsored Brands or Display, and says nothing of ads off Amazon, which the brand’s site suggests are the bigger spend.`,
+            links: [
+              { label: 'See the ad spend behind this line', href: '/business/tales/advertising/#ad-spend' },
+              { label: 'If you want to go in depth, go to the Advertising section', href: '/business/tales/advertising/' },
+            ],
+          },
+        ],
+        note:
+          'Cost basis: the cost to make is our own figure from public price lists, not a quote; the tariff assumes China origin; advertising is a modelled keyword floor. Returns, payroll, warehousing, storage and overhead are not deducted, and the badge floor understates revenue, so this is a ceiling on profit.',
+      },
+      {
+        type: 'prose',
+        text:
+          'The fees are the shape of this business: the referral fee and the pick-and-pack fee together are about four times the cost to make, because a deck in a deep box lands in Large Standard. What is left is a margin few card games reach, which is why the one line that could move it, the cost to make, matters most.',
+      },
+      {
+        type: 'callout',
+        text:
+          'The one line that could move this margin is the cost to make. At $4.50 for a rigid box and a 20% tariff the margin before ads is 57.5%; at $1.80 and 12.5% it is 66.2%. Every dollar it is off moves the margin by about three points, its tariff included. And the ads line is a floor from outside the account: at 10% of revenue the margin would be 53.7%, at 20% 43.7%.',
+      },
+
+      { type: 'section', id: 'advertising', title: 'Advertising', group: 'Where demand comes from', asOf: true },
+      {
+        type: 'strategy',
+        label: TALES_AD.strategy,
+        points: [
+          'About a third of the modelled ad spend sits on their own name — “tales family edition game” and the like — where an ad of theirs held the first sponsored slot in the New York read.',
+          'Of the fifteen biggest generic searches their listings rank on, they buy two, “family game night” and “family”, and not “family games”, “games for kids” or “monopoly”.',
+          'Ads of theirs were seen on 43 keywords in Jungle Scout’s data and the spend is a floor: automatic campaigns, product-page ads, Sponsored Brands and Display are invisible from outside.',
+          'Off Amazon, the Meta, Google and TikTok ad libraries were not read, so their spend there is unknown; the brand’s own site runs advertorial landing pages.',
+        ],
+      },
+      {
+        type: 'table',
+        caption: 'Top keywords',
+        columns: ['Keyword', 'Searches a month', 'Organic rank', 'Their ads', 'Cost per click', 'Ad spend a month'],
+        rows: TALES_TOP_KEYWORDS,
+        visibleRows: 10,
+        note:
+          'Jungle Scout, for the deck’s listings: exact-match monthly searches and the best organic position any of them held, among the fifty biggest keywords where one ranks in the top 60 or carries an ad. “Their ads” is the brand’s share of the sponsored results where Jungle Scout’s share of voice was read, weighted by position. Cost per click is Amazon’s own suggested exact bid. Ad spend is modelled. The ads they pay for are listed next.',
+      },
+      adKeywordsTable(TALES_AD_KEYWORDS, TALES_AD_KEYWORDS_TOTAL, TALES_AD.monthlyUsd.central),
+      {
+        type: 'prose',
+        text:
+          'Their listings rank in the organic top 60 on hundreds of searches, mostly gifting and conversation ones, but rarely near the top of the biggest generic searches. A deck that sold this much with so little paid search and so few top positions points to demand arriving from elsewhere: an Instagram account with about 120,000 followers, TikTok, and a store that sends traffic to Amazon listings. That is an inference; no traffic was measured.',
+      },
+      {
+        type: 'channels',
+        items: [
+          {
+            label: 'Amazon Sponsored Products',
+            value: `≈ ${monthUsd(TALES_AD.monthlyUsd.central)} a month, ${linePct(TALES_AD.ratePct.central)} of revenue — modelled`,
+            counted: 'Ads on 43 of 677 keywords the listings rank on — Jungle Scout share of voice; a New York read of 18 searches',
+            flag: true,
+            note:
+              `amazon-adspend-spy: per keyword, searches × their share of the sponsored results × a click rate × Amazon’s bid; band ${talesBand(TALES_AD.monthlyUsd)}. The click rate, 3.0% (1.8–4.5%), is borrowed from another brand because no row here was sponsored-dominant enough to measure one. A floor: ads on product pages, automatic campaigns, Sponsored Brands and Display are invisible.`,
+          },
+        ],
+        note: 'Off-Amazon advertising is unknown, not zero: no ad library was read.',
+      },
+      {
+        type: 'table',
+        id: 'ad-spend',
+        caption: 'Ad spend',
+        columns: ['Line', 'A month', 'Share of revenue', 'Per sale', 'Basis'],
+        noteColumns: [4],
+        rows: [
+          ...TALES_AD.products.map((p) => [p.label, monthUsd(p.monthlyUsd.central), linePct(p.ratePct.central), lineUsd((TALES_COST.price * p.ratePct.central) / 100), `Modelled: ${talesBand(p.monthlyUsd)}`]),
+          ['Total — the margin line', monthUsd(TALES_AD.monthlyUsd.central), linePct(TALES_AD.ratePct.central), lineUsd(TALES_AD_PER_SALE), `Modelled: ${talesBand(TALES_AD.monthlyUsd)}`],
+        ],
+        note: 'What the Margin breakdown takes off for Amazon advertising, line for line. Per sale is the share of the $39 price.',
+      },
+
+      { type: 'section', id: 'traffic', title: 'Socials and traffic', group: 'Where demand comes from', asOf: true },
+      {
+        type: 'lede',
+        text: 'A Shopify store, an Instagram account of about 120,000 followers and a TikTok account, none of which was measured for traffic.',
+      },
+      { type: 'links' },
+      {
+        type: 'prose',
+        text:
+          'tales.com is the brand’s own store: the same decks at $39 against a crossed-out $60, digital editions, bundles, and landing pages written as advertorials. Its footer claims 50,000 and, on another page, 100,000 decks sold; the Amazon badges alone imply more than 200,000 in the trailing year, so the claim is out of date or loose. Trustpilot shows 4.5 stars from 400 reviews, with shipping time the main complaint.',
+      },
+      {
+        type: 'channels',
+        caption: 'Off-Amazon presence',
+        items: [
+          { label: 'Own store — tales.com', href: 'https://tales.com', value: 'Not measured', note: 'Shopify: physical decks at $39, digital at $24.99, bundles 20% to 40% off, ships within a day on weekdays.' },
+          { label: 'Instagram — @tales', href: 'https://www.instagram.com/tales/', value: 'About 120,000 followers', note: 'Bio: “Card games for better conversations”.' },
+          { label: 'TikTok — @talesdotcom', href: 'https://www.tiktok.com/@talesdotcom', value: 'Not read', note: 'Linked from the about page; the profile did not load, so followers and any TikTok Shop listing are unknown.' },
+        ],
+      },
+
+      { type: 'section', id: 'brand-owner', title: 'Brand owner', group: 'Who and when', asOf: true },
+      {
+        type: 'facts',
+        items: [
+          { label: 'Legal name', value: 'Tales Jungle LLC', note: 'Trading on Amazon as Tales Inc' },
+          { label: 'Amazon seller', value: 'A3M8276G3T50C1', note: 'Tales Inc' },
+          { label: 'Address', value: '733 Technology Way Ste. E3100, Orem, UT', note: '84097, as Amazon’s seller record gives it' },
+          { label: 'Trademark and site', value: 'Tales.com, Inc.', note: 'Provo, Utah: the USPTO owner of TALES (serial 98510810) and the company behind tales.com' },
+          { label: 'Seller feedback', value: '96%', note: 'Over 193 ratings', info: 'sellerFeedback' },
+          { label: 'First listing', value: '12 Nov 2024' },
+        ],
+      },
+      {
+        type: 'prose',
+        text:
+          'Two companies appear in the record and the research could not link them. The Amazon seller is Tales Jungle LLC of Orem; the TALES trademark filing and the tales.com store belong to Tales.com, Inc. of Provo. Both are in Utah, both sell the same decks at the same price, and the brand’s own site carries no mention of the seller. They may be affiliates, licensor and licensee, or the same founders under two names. This page does not say which. The about page names two founders by first name, Spencer and Wesley. Nobody at either company has spoken to us: every fact here is from public records.',
+      },
+
+      { type: 'section', id: 'valuation', title: 'Valuation', group: "What it's worth" },
+      {
+        type: 'lede',
+        text:
+          'Nobody has priced this business. What follows is a model — a base multiple moved by what the public record supports — applied to trailing-twelve profit, and it prices TALES on Amazon US alone.',
+      },
+      { type: 'valuation' },
+      {
+        type: 'valuation-board',
+        note:
+          'The brand’s own store is excluded and unsized. The profit being multiplied rests on a cost to make nobody quoted and an assumed tariff, deducts no overhead and sits on badge floors, so this figure is an upper bound — and it assumes the Amazon seller can sell the brand, which depends on how it relates to the company that holds the trademark.',
+      },
+      {
+        type: 'prose',
+        text:
+          'The positives are momentum and reviews: a catalogue on Amazon since late 2024, a review pool in the thousands at 4.5 stars and 96% seller feedback. The negatives are concentration — everything sits in one deck format on one marketplace — and a trading history of two years.',
+      },
+      {
+        type: 'prose',
+        text:
+          'Four inputs are inferences rather than reads: sourcing, catalogue shape and the differentiation level are taken from the public record, and Brand Registry is read from the existence of a Brand Store. They are the first things to put to the owner.',
+      },
+
+      { type: 'section', id: 'to-start', title: 'Test it first', group: 'Build your own', labelled: true, asOf: true },
+      {
+        type: 'lede',
+        text: 'The least you would spend to find out whether a conversation deck sells, before you commit to a full launch.',
+      },
+      { type: 'validation-strategy' },
+      { type: 'validation-launch', landedHref: '/business/tales/margin/#landed-cost' },
     ],
   },
   'doctor-jupiter': {
