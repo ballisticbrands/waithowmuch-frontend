@@ -13122,12 +13122,17 @@ export const PROFILES = {
       },
       'own-store': {
         status: 'yes',
-        note: 'tales.com is a Shopify store selling the same decks at $39 against a $60 compare-at price, digital versions at $24.99 and bundles. Its sales are not counted here, and it belongs to Tales.com, Inc., not the Amazon seller.',
+        note: 'tales.com is a Shopify store selling the same decks at $39 against a $60 compare-at price, digital versions at $24.99 and bundles. About 99,000 visits in October by a third-party estimate, over half of them paid, and a modelled sales ceiling of $39,000 to $116,000 that month. Not counted here, and it belongs to Tales.com, Inc., not the Amazon seller.',
+      },
+      'tiktok-shop': {
+        status: 'yes',
+        note: 'A brand shop, Tales Co, with 11 products. Kalodata estimates about $1.8M over the last year and $584,000 in November, 99.5% of it through affiliate creators. A third-party estimate; not counted here.',
       },
       fba: {
         status: 'yes',
         note: 'The buy box is fulfilled by Amazon on every badged listing: the margin charges Amazon’s pick-and-pack fee.',
       },
+      // 'other-marketplace' left unchecked: nobody looked for Walmart, Etsy or Target listings.
       'vendor-1p': { status: 'no', note: 'Amazon holds none of the buy box on the badged listings.' },
       'private-label': {
         status: 'yes',
@@ -13217,6 +13222,30 @@ export const PROFILES = {
           '“Sold / mo” is Amazon’s own badge at the month end, a band, hence n+. Revenue is that band times each listing’s buy box, so every row is a floor. Three listings carry no badge and count as zero: two bundles and the Spanish editions listed in November. Resellers hold between 0% and 20% of the buy box on the editions and the sales through their offers are counted here, since the units came from the same listings.',
       },
       {
+        type: 'channels',
+        caption: 'Beyond Amazon',
+        items: [
+          {
+            label: 'TikTok Shop — Tales Co',
+            value: 'About $1.8M over the last year, modelled by Kalodata',
+            counted: 'Kalodata’s estimate for the “Tales Co” brand shop: $1,786,296 on 60,127 units over the 365 days to 1 December, and $583,558 on 20,855 units in November. No month-by-month series was collected, so none of it is on the chart.',
+            flag: true,
+            note:
+              'Creators sell it: 92.8% of the year and 99.5% of November came through affiliates, paid on commission (12% is listed, about $70,000 in November on that rate, derived), and 1,100 creators sold it that month. The average price, $29.71, sits under Amazon’s $39, which points to bundles or discounts. A third-party estimate, never seller data.',
+          },
+          {
+            label: 'Own store — tales.com',
+            href: 'https://tales.com',
+            value: 'At most about $39,000 to $116,000 for October — modelled',
+            counted: '98,973 visits to tales.com in October (SimilarWeb estimate, 39% under September). No orders were counted.',
+            flag: true,
+            note:
+              'One to three visits in a hundred converting at $39, both assumed; the middle, about $77,000, is 11% of what Amazon sold that month. It is a ceiling, because Amazon’s figure is a floor, and bundles would raise the order value. Nearly all outgoing clicks go to Shop Pay: the store sells direct and sends no one to Amazon.',
+          },
+        ],
+        note: 'None of this is in the headline, the chart, the margin or the valuation: they count Amazon US alone.',
+      },
+      {
         type: 'callout',
         text:
           'Revenue is a floor and profit is a ceiling. The profit rests on a cost to make that is one supplier’s listed price, not a quote to this brand, and November is the peak month, a fifth of the trailing year.',
@@ -13225,12 +13254,12 @@ export const PROFILES = {
       { type: 'section', id: 'how-it-sells', title: 'How it sells', group: 'What it earns', asOf: true },
       {
         type: 'lede',
-        text: 'Amazon is the measured part. The brand’s own store sells the same decks at the same price and nobody publishes its numbers.',
+        text: 'Amazon is the measured part. Their own store and TikTok Shop sell the same decks, and only third-party estimates size them.',
       },
       {
         type: 'prose',
         text:
-          'On Amazon every badged listing ships from Amazon’s warehouses, fulfilled for Tales Inc. Off it, tales.com sells the same physical decks at $39 against a crossed-out $60, digital versions at $24.99 and bundles at 20% to 40% off, and runs advertorial pages that tell visitors the Kids edition “went viral with parents”. A reader should treat the Amazon number as one channel of a business with a second one that is not sized.',
+          'On Amazon every badged listing ships from Amazon’s warehouses, fulfilled for Tales Inc. Off it, tales.com sells the same physical decks at $39 against a crossed-out $60, digital versions at $24.99 and bundles at 20% to 40% off, and runs advertorial pages that tell visitors the Kids edition “went viral with parents”. TikTok Shop sells them through about a thousand creators on commission, and tales.com is fed by paid social. A reader should treat the Amazon number as one channel of three, the other two sized only by third-party estimates and modelling.',
       },
       { type: 'selling' },
 
@@ -13371,6 +13400,13 @@ export const PROFILES = {
           'The one line that could move this margin is the cost to make. At the assumed 1.75x uplift, $3.15 a deck, and a 20% tariff the margin before ads is 61.7%; at the 10,000-unit tier, $1.60, it is 66.5%. Every dollar it is off moves the margin by about three points, its tariff included. And the ads line is a floor from outside the account: at 10% of revenue the margin would be 55.8%, at 20% 45.8%.',
       },
 
+      {
+        type: 'callout',
+        text:
+          'This margin counts Amazon’s costs and Amazon’s ads only. Marketing off Amazon is modelled at roughly 13% of Amazon revenue in November (range about 3% to 43%) and is not deducted: with it the margin before Amazon ads would be about 53% at the centre, and about 23% to 63% across the range. TikTok creators’ commission, about 4% of that month’s Amazon revenue, is a further cost on a different channel. See the Advertising section for the lines behind it.',
+        links: [{ label: 'See the off-Amazon advertising', href: '/business/tales/advertising/' }],
+      },
+
       { type: 'section', id: 'advertising', title: 'Advertising', group: 'Where demand comes from', asOf: true },
       {
         type: 'strategy',
@@ -13379,7 +13415,7 @@ export const PROFILES = {
           'About a third of the modelled ad spend sits on their own name — “tales family edition game” and the like — where an ad of theirs held the first sponsored slot in the New York read.',
           'Of the fifteen biggest generic searches their listings rank on, they buy two, “family game night” and “family”, and not “family games”, “games for kids” or “monopoly”.',
           'Ads of theirs were seen on 43 keywords in Jungle Scout’s data and the spend is a floor: automatic campaigns, product-page ads, Sponsored Brands and Display are invisible from outside.',
-          'Off Amazon, the Meta, Google and TikTok ad libraries were not read, so their spend there is unknown; the brand’s own site runs advertorial landing pages.',
+          'Off Amazon the ad libraries were read: about 670 active US ads on the brand’s Meta page, 19 Google creatives live in November and no paid Google search keywords. Spend there is modelled, not seen, and kept out of the margin.',
         ],
       },
       {
@@ -13395,7 +13431,12 @@ export const PROFILES = {
       {
         type: 'prose',
         text:
-          'Their listings rank in the organic top 60 on hundreds of searches, mostly gifting and conversation ones, but rarely near the top of the biggest generic searches. A deck that sold this much with so little paid search and so few top positions points to demand arriving from elsewhere: an Instagram account with about 120,000 followers, TikTok, and a store that sends traffic to Amazon listings. That is an inference; no traffic was measured.',
+          'The Amazon ad line is a keyword floor, and the brand reads as a paid-social operation. The keyword model saw ads on 43 searches and sampled mostly large generic terms, so it understates what they buy on the terms that matter: a live read found their ad first in the sponsored results on conversation starters, family conversation cards, family dinner cards and question cards. A coarser later estimate put Amazon advertising nearer a few percent of revenue, still modelled. The line in the margin is the floor above, unchanged.',
+      },
+      {
+        type: 'prose',
+        text:
+          'Their listings rank in the organic top 60 on hundreds of searches, mostly gifting and conversation ones, but rarely near the top of the biggest generic searches. Demand arrives from elsewhere: tales.com is an advertising landing site, with more than half its visits paid and a store full of advertorial pages, and the brand name is searched on Amazon about ten times as often as on Google. The off-Amazon advertising below is modelled from the ads they run and the visits they receive; it is a cost of the whole business and is not deducted anywhere on this page.',
       },
       {
         type: 'channels',
@@ -13408,8 +13449,40 @@ export const PROFILES = {
             note:
               `amazon-adspend-spy: per keyword, searches × their share of the sponsored results × a click rate × Amazon’s bid; band ${talesBand(TALES_AD.monthlyUsd)}. The click rate, 3.0% (1.8–4.5%), is borrowed from another brand because no row here was sponsored-dominant enough to measure one. A floor: ads on product pages, automatic campaigns, Sponsored Brands and Display are invisible.`,
           },
+          {
+            label: 'Meta — Facebook and Instagram ads',
+            value: '≈ $122,000 a month in November ($30,000–$406,000) — modelled',
+            counted: 'About 670 active US ads on the Tales.com Meta page, 375 started in November; most are video. Meta’s library shows no spend.',
+            flag: true,
+            note:
+              'Two routes disagree by about threefold: the ad count, at an assumed budget per ad, gives about $50,000 for October, and the visits route, paid visits at an assumed cost each, about $16,000. The figure is the mean of the two; the gap is the error bar.',
+          },
+          {
+            label: 'Google — YouTube, search and shopping',
+            value: '≈ $31,000 a month in November ($500–$138,000) — modelled',
+            counted: 'Advertiser TALESCOM INC: 300+ creatives over its life, 19 live in November, no paid Google search keywords in any month read.',
+            flag: true,
+            note:
+              'The creative count gives about $1,500 for October and the visits route, which counts paid search and YouTube visits, about $16,000: a tenfold gap, unresolved. November is October scaled by how the Meta line grew, the weakest figure on this list.',
+          },
+          {
+            label: 'TikTok — site ads and TikTok Shop ads',
+            value: '≈ $38,000 a month in November ($7,000–$130,000) — modelled',
+            counted: 'TikTok ad spend cannot be observed: its ad library hit a CAPTCHA and holds EU ads only. What can be seen is the reach, 38,000 followers and 1,100 creators selling in November.',
+            flag: true,
+            note:
+              'Creators’ commission on TikTok Shop, about $70,000 in November, is a separate cost and is not in this line.',
+          },
+          {
+            label: 'Display and other networks',
+            value: '≈ $38,000 a month in November ($13,000–$86,000) — modelled',
+            counted: 'No ad library lists these networks; display is about a fifth of tales.com’s October visits.',
+            flag: true,
+            note:
+              'All four lines total about $229,000 in November, 13% of Amazon revenue and a range of 3% to 43%: the range is every input at its floor and ceiling together and is far wider than any likely outcome.',
+          },
         ],
-        note: 'Off-Amazon advertising is unknown, not zero: no ad library was read.',
+        note: 'Spend is never observed. Each off-Amazon figure is a modelled central with the range its inputs allow, and none is in the margin or the Ad spend table below, which count Amazon ads only.',
       },
       {
         type: 'table',
@@ -13427,22 +13500,43 @@ export const PROFILES = {
       { type: 'section', id: 'traffic', title: 'Socials and traffic', group: 'Where demand comes from', asOf: true },
       {
         type: 'lede',
-        text: 'A Shopify store, an Instagram account of about 120,000 followers and a TikTok account, none of which was measured for traffic.',
+        text: 'A Shopify store that works as a paid landing site, a TikTok Shop sold by creators, and Instagram and TikTok accounts; the store’s traffic is a third-party estimate.',
       },
       { type: 'links' },
       {
         type: 'prose',
         text:
-          'tales.com is the brand’s own store: the same decks at $39 against a crossed-out $60, digital editions, bundles, and landing pages written as advertorials. Its footer claims 50,000 and, on another page, 100,000 decks sold; the Amazon badges alone imply more than 200,000 in the trailing year, so the claim is out of date or loose. Trustpilot shows 4.5 stars from 400 reviews, with shipping time the main complaint.',
+          'tales.com is the brand’s own store: the same decks at $39 against a crossed-out $60, digital editions, bundles, and landing pages written as advertorials. Its footer claims 50,000 and, on another page, 100,000 decks sold; the Amazon badges alone imply more than 200,000 in the trailing year, so the claim is out of date or loose. Trustpilot shows 4.5 stars from 400 reviews, with shipping time the main complaint. Its stack is a paid-acquisition one: Meta, TikTok and AppLovin pixels, Google Ads, price testing and a landing-page builder, with about fifty advertorial and listicle pages.',
+      },
+      {
+        type: 'facts',
+        items: [
+          { label: 'Visits to tales.com', value: '98,973', note: 'October, SimilarWeb estimate; 39% under September' },
+          { label: 'Where visits come from', value: 'Over half paid', note: 'Direct 25.0%, paid social 25.0%, display 21.3%, email 10.1%, paid search 7.0%, organic search 6.9%, organic social 4.7%, referral under 1%', wide: true },
+          { label: 'Social visits', value: 'Facebook 62.5%, YouTube 37.5%', note: 'Instagram and TikTok are not broken out' },
+          { label: 'Countries', value: 'US 76.7%', note: 'UK 15.8%, Indonesia 2.1%, Philippines 1.2%' },
+          { label: 'Device and engagement', value: 'Mobile web 87.7%', note: 'Bounce 52.3%, 1.75 pages and 47 seconds a visit' },
+          { label: 'Organic Google', value: 'About 2,100–2,400 visits a month', note: 'DataForSEO, US: 908 ranking keywords, nearly all the brand’s name; no paid Google search keywords' },
+          { label: 'Checkout', value: 'Shop Pay', note: '99.9% of outgoing clicks: the store sells direct and sends no traffic to Amazon' },
+          { label: 'Amazon brand searches', value: 'About 107,000 a month', note: 'Five spellings of the name, Jungle Scout exact volume, against about 10,000 on Google for the same names' },
+        ],
       },
       {
         type: 'channels',
         caption: 'Off-Amazon presence',
         items: [
-          { label: 'Own store — tales.com', href: 'https://tales.com', value: 'Not measured', note: 'Shopify: physical decks at $39, digital at $24.99, bundles 20% to 40% off, ships within a day on weekdays.' },
-          { label: 'Instagram — @tales', href: 'https://www.instagram.com/tales/', value: 'About 120,000 followers', note: 'Bio: “Card games for better conversations”.' },
-          { label: 'TikTok — @talesdotcom', href: 'https://www.tiktok.com/@talesdotcom', value: 'Not read', note: 'Linked from the about page; the profile did not load, so followers and any TikTok Shop listing are unknown.' },
+          { label: 'Own store — tales.com', href: 'https://tales.com', value: '98,973 visits in October — estimate', note: 'Shopify: physical decks at $39, digital at $24.99, bundles 20% to 40% off, ships within a day on weekdays. Sales are modelled under Revenue.' },
+          { label: 'TikTok Shop — Tales Co', value: 'About 1,100 creators selling in November', note: 'Sales are a Kalodata estimate, shown under Revenue.' },
+          { label: 'Instagram — @tales', href: 'https://www.instagram.com/tales/', value: 'About 120,000 followers', note: 'Bio: “Card games for better conversations”. 333 posts, reels usually seen 1,000 to 3,800 times, so organic reach is thin; a highlight warns of counterfeit sellers.' },
+          { label: 'TikTok — @talesdotcom', href: 'https://www.tiktok.com/@talesdotcom', value: 'About 38,000 followers, 1.6M likes', note: 'Three pinned videos at 5.8M, 7.5M and 9.7M views, typical posts 100 to 2,000. A search for the deck returns mostly paid-partnership creator videos.' },
+          { label: 'Paid ads — Meta, Google, TikTok', value: 'Modelled under Advertising', note: 'About 670 active Meta ads on the Tales.com page; the founder’s personal page runs more.' },
         ],
+      },
+
+      {
+        type: 'prose',
+        text:
+          'On Amazon the brand is found by name: five spellings of it are searched about 107,000 times a month, and the listings hold the first organic result on all five, against about 10,000 Google searches for the same names. Without the name, the decks sit around fifth to seventh on core searches such as conversation cards and question cards, behind established brands like Table Topics, and hold the first sponsored slot on four of them in a New York read. That is the mark of demand created elsewhere and finished on Amazon, an inference from search volumes, not a measured path.',
       },
 
       { type: 'section', id: 'brand-owner', title: 'Brand owner', group: 'Who and when', asOf: true },
