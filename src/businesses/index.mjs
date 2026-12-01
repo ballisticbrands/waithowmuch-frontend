@@ -229,12 +229,12 @@ const DT_AD_PER_SALE = +((DT_COST.price * DT_AD.ratePct.central) / 100).toFixed(
    a quote; the tariff is ASSUMED; advertising is TALES_AD, never typed. */
 const TALES_COST = {
   price: 39,
-  make: 2.5, makePct: 6.41,
-  tariff: 0.5, tariffPct: 1.282,
+  make: 1.8, makePct: 4.615,
+  tariff: 0.36, tariffPct: 0.923,
   freight: 0.25, freightPct: 0.651, // 0.000511 cbm × $496.67
   fba: 5.06, fbaPct: 12.974,
   referral: 5.85,
-  landed: 3.25, // make + tariff + freight ($3.254)
+  landed: 2.41, // make + tariff + freight ($2.414)
 };
 const talesBand = (m) => `${monthUsd(m.low)}–${monthUsd(m.high)} a month`;
 const TALES_AD_PER_SALE = +((TALES_COST.price * TALES_AD.ratePct.central) / 100).toFixed(2);
@@ -13219,7 +13219,7 @@ export const PROFILES = {
       {
         type: 'callout',
         text:
-          'Revenue is a floor and profit is a ceiling. The profit rests on a cost to make that came from public price lists, not from a quote to this brand, and November is the peak month, a fifth of the trailing year.',
+          'Revenue is a floor and profit is a ceiling. The profit rests on a cost to make that is one supplier’s listed price, not a quote to this brand, and November is the peak month, a fifth of the trailing year.',
       },
 
       { type: 'section', id: 'how-it-sells', title: 'How it sells', group: 'What it earns', asOf: true },
@@ -13243,7 +13243,7 @@ export const PROFILES = {
       {
         type: 'prose',
         text:
-          'There is one product to cost, because every edition is the same 150-card deck in the same box from the same kind of printer, and the Family Edition alone is under half of the month. Amazon’s fees are read for the hero listing. The cost to make is not. Nobody has quoted this brand, so it rests on public prices for 150-card decks and a printer’s published rate card, read in December 2026, with a request filed so a real quote can replace it.',
+          'There is one product to cost, because every edition is the same 150-card deck in the same box from the same kind of printer, and the Family Edition alone is under half of the month. Amazon’s fees are read for the hero listing. The cost to make is not. Nobody has quoted this brand, so it rests on one supplier’s listed price for a 150-card deck in a rigid box, read on Alibaba in December 2026, with a request filed so a real quote can replace it.',
       },
       {
         type: 'table',
@@ -13252,12 +13252,13 @@ export const PROFILES = {
         attribution: 'alibaba',
         columns: ['Supplier', 'Track record', 'Buyer rating', 'Sold on Alibaba', 'MOQ', 'Unit price', 'Lead time'],
         rows: [
-          ['Alibaba listing, supplier not named — custom 150 relationship card game', '—', '—', '—', '250 pieces', '$1.79–2.96', '—'],
-          ['Qin Printing — 100-card deck, delivered duty paid, 3,000 tier', '—', '—', '—', '200 pieces', '$1.93–2.49', '—'],
-          ['Our figure, not a quote — the cost to make used below', '', '', '', '', lineUsd(TALES_COST.make), ''],
+          ['Jiangsu Hicreate Entertainment Co., Ltd. — 150 cards, rigid gold-foil box with insert tray', '12 yrs on Alibaba', '5.0★ from 281 (store)', '1,117', '500 pieces', '$1.60–3.80', '7–18 days (bulk)'],
+          ['Flydragon (Xiamen) Technology — 150 cards, round cylinder box', '7 yrs on Alibaba', '5.0★ from 417 (store)', '—', '250 pieces', '$1.75–3.98', '—'],
+          ['Xiamen Hongju Printing — 150 relationship cards, rigid box', '10 yrs on Alibaba', '4.9★ from 356 (store)', '—', '250 pieces', '$0.88–2.01', '31 days'],
+          ['Hicreate’s 5,000-unit tier — the cost to make used below (one supplier’s listed price, not an average)', '', '', '', '', lineUsd(TALES_COST.make), ''],
         ],
         note:
-          'Nothing here is a quote to TALES. The listing prices a 150-card relationship deck at $2.96 for 250, $2.01 for 3,000 and $1.79 for 5,000 and over; its box and stock are unknown and the page would not load in full. Qin’s published prices are for 100 cards, delivered duty paid, so freight and tariff are inside them: $1.93 tuck box and $2.49 rigid box at 3,000. A deeper rigid box for 150 cards runs towards $4.50 at 1,000. At the roughly 20,000 decks a month this brand sells, the top tiers apply, so $2.50 is a middle figure, and the range the page carries is $1.80 to $4.50. An Accio request is filed for a real quote.',
+          'MODELLED, and one supplier’s LISTED price, not a quote to TALES. Hicreate’s page lists $3.80 at 500, $2.70 at 1,000, $1.80 at 5,000 and $1.60 at 10,000 and over; the brand sells roughly 14,000 to 20,000 decks a month, so the 10,000 tier is the low case and the 5,000 tier, the one used, is the cautious pick. The listing’s card is 55 × 88 mm, not the 63 × 88 mm of a standard poker card, and it does not state card stock, finish or box board thickness; a thicker box and larger card would cost more, so the high case, $3.15, is 1.75 times the listed price — an assumed uplift, not a found number. Flydragon’s is a round box and Hongju’s $0.88 looks too low for 150 cards in a rigid box and is shown, not used. Box-only and cards-only prices were not read (a CAPTCHA stopped the search), and insert, shrink-wrap and carton packing are not itemised. An Accio request is filed for a real quote.',
       },
       {
         type: 'table',
@@ -13282,13 +13283,13 @@ export const PROFILES = {
         noteColumns: [2],
         columns: ['Line', 'Per unit', 'From'],
         rows: [
-          ['Production', lineUsd(TALES_COST.make), 'Our figure from public price lists — COGS table above'],
+          ['Production', lineUsd(TALES_COST.make), 'One supplier’s listed price, modelled — COGS table above'],
           ['Tariff', lineUsd(TALES_COST.tariff), '20% of the cost to make, assuming China origin — the tariff line below'],
           ['Shipping', lineUsd(TALES_COST.freight), 'The hero’s carton at $497/cbm — shipping table above'],
           ['Landed cost', `$${TALES_COST.landed.toFixed(2)}`, 'What one deck costs to reach Amazon’s door, before it sells'],
         ],
         note:
-          'The first three cost lines of the breakdown below, added up: $3.25 is 8.3% of the $39 price ($3.254 unrounded). It does not include Amazon’s fees. “Test it first” prices its first order on this same figure.',
+          'The first three cost lines of the breakdown below, added up: $2.41 is 6.2% of the $39 price ($2.414 unrounded). It does not include Amazon’s fees. “Test it first” prices its first order on this same figure.',
       },
       {
         type: 'margin',
@@ -13300,7 +13301,7 @@ export const PROFILES = {
             pct: -TALES_COST.makePct,
             amount: TALES_COST.make,
             detail:
-              'Our figure, $2.50, between a 150-card listing’s top tier ($1.79 at 5,000) and a printer’s published rate scaled to 150 cards. It is not a quote to TALES: at $1.80 the margin before ads would be 66%, at $4.50 for a rigid box 57%.',
+              'Modelled: $1.80, Jiangsu Hicreate’s listed price for 150 cards in a rigid gold-foil box at 5,000 units ($1.60 at 10,000). Not a quote to TALES, and the card is smaller and the box spec thinner than a premium deck’s: at the assumed 1.75x uplift, $3.15, the margin before ads would be 61.7%.',
             links: [
               { label: 'See landed cost above', href: '#landed-cost' },
               { label: 'See COGS breakdown above', href: '#cogs-breakdown' },
@@ -13311,7 +13312,7 @@ export const PROFILES = {
             pct: -TALES_COST.tariffPct,
             amount: TALES_COST.tariff,
             detail:
-              'Assumed: 20% of the cost to make, the rate this site uses for goods made in China. Where TALES prints is not known. A printer’s 2026 guide puts the rate on printed cards nearer 12.5%, which would make this line 31 cents; made in the USA it would be zero.',
+              'Assumed: 20% of the cost to make, the rate this site uses for goods made in China. Where TALES prints is not known. A printer’s 2026 guide puts the rate on printed cards nearer 12.5%, which would make this line 23 cents; made in the USA it would be zero.',
             links: [
               { label: 'See COGS breakdown above', href: '#cogs-breakdown' },
               { label: 'See landed cost above', href: '#landed-cost' },
@@ -13357,17 +13358,17 @@ export const PROFILES = {
           },
         ],
         note:
-          'Cost basis: the cost to make is our own figure from public price lists, not a quote; the tariff assumes China origin; advertising is a modelled keyword floor. Returns, payroll, warehousing, storage and overhead are not deducted, and the badge floor understates revenue, so this is a ceiling on profit.',
+          'Cost basis: the cost to make is one supplier’s listed price, not a quote; the tariff assumes China origin; advertising is a modelled keyword floor. Returns, payroll, warehousing, storage and overhead are not deducted, and the badge floor understates revenue, so this is a ceiling on profit.',
       },
       {
         type: 'prose',
         text:
-          'The fees are the shape of this business: the referral fee and the pick-and-pack fee together are about four times the cost to make, because a deck in a deep box lands in Large Standard. What is left is a margin few card games reach, which is why the one line that could move it, the cost to make, matters most.',
+          'The fees are the shape of this business: the referral fee and the pick-and-pack fee together are about six times the cost to make, because a deck in a deep box lands in Large Standard. What is left is a margin few card games reach, which is why the one line that could move it, the cost to make, matters most.',
       },
       {
         type: 'callout',
         text:
-          'The one line that could move this margin is the cost to make. At $4.50 for a rigid box and a 20% tariff the margin before ads is 57.5%; at $1.80 and 12.5% it is 66.2%. Every dollar it is off moves the margin by about three points, its tariff included. And the ads line is a floor from outside the account: at 10% of revenue the margin would be 53.7%, at 20% 43.7%.',
+          'The one line that could move this margin is the cost to make. At the assumed 1.75x uplift, $3.15 a deck, and a 20% tariff the margin before ads is 61.7%; at the 10,000-unit tier, $1.60, it is 66.5%. Every dollar it is off moves the margin by about three points, its tariff included. And the ads line is a floor from outside the account: at 10% of revenue the margin would be 55.8%, at 20% 45.8%.',
       },
 
       { type: 'section', id: 'advertising', title: 'Advertising', group: 'Where demand comes from', asOf: true },
