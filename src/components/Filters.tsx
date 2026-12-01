@@ -9,12 +9,16 @@ const REVENUE_MAX = 500_000;
 const REVENUE_STEP = 5_000;
 const COST_MAX = 10_000;
 const COST_STEP = 250;
+const AD_SPEND_MAX = 20_000;
+const AD_SPEND_STEP = 100;
 
 export type FilterState = {
   revenueMin?: number;
   revenueMax?: number;
   costMin?: number;
   costMax?: number;
+  adSpendMin?: number;
+  adSpendMax?: number;
   growth: string[];
   audience: string[];
   niche: string[];
@@ -81,6 +85,7 @@ export function Filters({
   const dirty =
     state.revenueMin !== undefined || state.revenueMax !== undefined ||
     state.costMin !== undefined || state.costMax !== undefined ||
+    state.adSpendMin !== undefined || state.adSpendMax !== undefined ||
     state.growth.length > 0 || state.audience.length > 0 || state.niche.length > 0;
 
   return (
@@ -99,6 +104,14 @@ export function Filters({
           min={0} max={COST_MAX} step={COST_STEP}
           valueMin={state.costMin} valueMax={state.costMax}
           onChange={(r) => set({ costMin: r.min, costMax: r.max })}
+          format={(n) => money(n, "USD")}
+        />
+
+        <RangeSlider
+          label="Ad spend / mo"
+          min={0} max={AD_SPEND_MAX} step={AD_SPEND_STEP}
+          valueMin={state.adSpendMin} valueMax={state.adSpendMax}
+          onChange={(r) => set({ adSpendMin: r.min, adSpendMax: r.max })}
           format={(n) => money(n, "USD")}
         />
 
@@ -132,6 +145,9 @@ export function Filters({
             // starting cost, so the count falls further than people expect.
             <span> · case studies with no starting-cost figure are hidden</span>
           )}
+          {(state.adSpendMin !== undefined || state.adSpendMax !== undefined) && (
+            <span> · case studies with no ad-spend figure are hidden</span>
+          )}
         </p>
       )}
     </>
@@ -146,6 +162,8 @@ export function toQuery(f: FilterState): string {
   if (f.revenueMax !== undefined) p.set("revenueMax", String(f.revenueMax));
   if (f.costMin !== undefined) p.set("costMin", String(f.costMin));
   if (f.costMax !== undefined) p.set("costMax", String(f.costMax));
+  if (f.adSpendMin !== undefined) p.set("adSpendMin", String(f.adSpendMin));
+  if (f.adSpendMax !== undefined) p.set("adSpendMax", String(f.adSpendMax));
   if (f.growth.length) p.set("growth", f.growth.join(","));
   if (f.audience.length) p.set("audience", f.audience.join(","));
   if (f.niche.length) p.set("niche", f.niche.join(","));
