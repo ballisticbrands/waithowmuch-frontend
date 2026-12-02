@@ -1476,13 +1476,13 @@ function Analytics({ b, series, products, similar, showSimilar = true, shade, on
     <>
       {/* One chart card with revenue, profit and ad spend together (no tabs); its
           figures are MONTHLY averages over the range picked (3M, 6M, 12M, ALL).
-          Margin / To launch / Age sit to its right, as on the original v2
-          (owner, 2026-12-02). */}
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_240px]">
+          Margin / To launch / Age sit in a compact row BELOW it (owner,
+          2026-12-02: below, and no taller than their content). */}
+      <div className="grid gap-4">
         {chartPoints.length >= 2 ? (
           <OverviewChart points={chartPoints} adSpend={rowsOfType(series ?? null, "ad_spend")} currency={b.currency} />
         ) : <div />}
-        <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-1 xl:grid-rows-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           <MiniStat
             label="Margin"
             value={percent(margin)}
@@ -1566,15 +1566,17 @@ function InShort({ summary }: { summary: Summary }) {
 
 function MiniStat({ label, value, sub, onClick, action }: { label: string; value: string; sub: string; onClick?: () => void; action?: string }) {
   return (
-    <section className="flex flex-col justify-center rounded-xl border border-[color:var(--border)] bg-[var(--card)] px-4 py-3.5">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-[color:var(--muted-foreground)]">{label}</div>
-      <div className="mt-1 text-2xl font-bold tracking-tight">{value}</div>
-      <div className="mt-0.5 text-xs text-[color:var(--muted-foreground)]">{sub}</div>
-      {onClick && action && (
-        <button type="button" onClick={onClick} className="mt-1.5 self-start text-xs font-medium text-[color:var(--accent)]">
-          {action} →
-        </button>
-      )}
+    <section className="rounded-xl border border-[color:var(--border)] bg-[var(--card)] px-4 py-2.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="text-[11px] font-semibold uppercase tracking-wide text-[color:var(--muted-foreground)]">{label}</div>
+        {onClick && action && (
+          <button type="button" onClick={onClick} className="text-xs font-medium text-[color:var(--accent)]">
+            {action} →
+          </button>
+        )}
+      </div>
+      <div className="mt-0.5 text-xl font-bold tracking-tight">{value}</div>
+      <div className="text-xs text-[color:var(--muted-foreground)]">{sub}</div>
     </section>
   );
 }
