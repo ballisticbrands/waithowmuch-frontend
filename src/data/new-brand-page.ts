@@ -4,7 +4,10 @@
  * Every other brand keeps the case study at /business/ until it is added here.
  *
  * Rolled out one brand at a time so each can be checked (owner, 2026-10-29).
+ * TALES joined 2026-12-02 (owner: every new case study is built for this page).
+ * New case studies are added here when they are built; see
+ * skills/build-ecom-biz-page/SKILL.md "The brand page" in waithowmuch-research.
  */
-export const NEW_BRAND_PAGE = new Set(["spite-house-games", "virora-mahjong", "white-mountain-puzzles"]);
+export const NEW_BRAND_PAGE = new Set(["spite-house-games", "virora-mahjong", "white-mountain-puzzles", "tales"]);
 
 export const onNewBrandPage = (slug: string) => NEW_BRAND_PAGE.has(slug);

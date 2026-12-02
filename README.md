@@ -22,6 +22,16 @@ entirely from the public npm registry.
 | Meta pixel | `1079875758342522` — dataset "WaitHowMuch website" in the Dragon Suite portfolio. **Organic only: there is no ad spend and no CAPI.** It is installed so the audience and the event history exist if that changes, which is not something you can backfill |
 | Meta Ads | **none, by decision** |
 
+## Two case-study pages: the brand page is current
+
+- **Current: the brand page**, `src/pages/Business2.tsx`, at `/business/<slug>/`, for every slug in
+  `src/data/new-brand-page.ts` (TALES, Spite House, Virora, White Mountain). Its tabs come from
+  `src/businesses/brand-tabs.mjs`; `npm run tabs -- <slug>` prints which show and why.
+- **Previous: the long-form case study**, `src/pages/Business.tsx`, at `/business2/<slug>/` for those brands (noindex),
+  and at `/business/<slug>/` for a brand not yet moved. Don't build new work for it.
+- New profiles are added to `new-brand-page.ts` when built. The build recipe is in
+  `waithowmuch-research/skills/build-ecom-biz-page/SKILL.md`.
+
 ## What's here
 
 - `src/lib/api.ts` — the one way this app talks to the backend
