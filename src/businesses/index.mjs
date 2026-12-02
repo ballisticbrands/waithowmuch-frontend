@@ -13403,7 +13403,7 @@ export const PROFILES = {
       {
         type: 'callout',
         text:
-          'This margin counts Amazon’s costs and Amazon’s modelled ads only. Marketing off Amazon is modelled at roughly 13% of Amazon revenue in November (range about 3% to 43%) and is not deducted: with it the margin would be about 51% at the centre, and about 21% to 61% across the range. TikTok creators’ commission, about 4% of that month’s Amazon revenue, is a further cost on a different channel. See the Advertising section for the lines behind it.',
+          'This margin counts Amazon’s costs and Amazon’s modelled ads only. Marketing off Amazon is modelled at roughly 13% of Amazon revenue in November (range about 3% to 43%) and is not deducted: with it the margin would be about 51% at the centre, and about 20% to 62% across the range. TikTok creators’ commission, about 4% of that month’s Amazon revenue, is a further cost on a different channel. See the Advertising section for the lines behind it.',
         links: [{ label: 'See the off-Amazon advertising', href: '/business/tales/advertising/' }],
       },
 
