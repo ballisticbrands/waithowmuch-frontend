@@ -17,6 +17,7 @@ import { ProfileBlocks } from "@/components/ProfileBlocks";
 import { SalesBreakdown } from "@/components/SalesBreakdown";
 import { ValidationLaunch, ValidationStrategy } from "@/components/ValidationLaunch";
 import { derivedFacts } from "@/components/MetricCards";
+import { PerformanceChart } from "@/components/PerformanceChart";
 import { ProductFilterBar, matches, type FilterRow, type ProductFilterState } from "@/components/ProductFilters";
 import { useSetCrumbs } from "@/components/Breadcrumbs";
 import { collectionPath, BRAND_NAME_SAFE } from "@/lib/nav-helpers";
@@ -1409,13 +1410,11 @@ function Analytics({ b, series, products, similar, showSimilar = true, shade, on
   profile?: Profile;
 }) {
   const s = useSeries(series);
-  const fmt = (n: number) => money(n, b.currency);
   const summary = summaryFor(b.slug);
 
-  const sales: Metric[] = [
-    { id: "revenue", label: "Revenue", value: money(b.latestMonthlyRevenue, b.currency), delta: deltaOf(s.revenue), points: s.revenue, color: "var(--series-revenue)", format: fmt, foot: ["Marketplace", `${flag(b.country)} amazon.com · 100% of measured revenue`] },
-    { id: "profit", label: "Profit", value: money(b.latestMonthlyProfit, b.currency), delta: deltaOf(s.profit), points: s.profit, color: "var(--success)", format: fmt, foot: ["Profit", "Revenue less COGS, Amazon fees and modelled ads"] },
-  ];
+  const chartPoints = toChartPoints(series);
+  const timelineItems =
+    profile?.blocks.find((blk): blk is Extract<Block, { type: "timeline" }> => blk.type === "timeline")?.items ?? [];
   /* The same three figures the case study's headline row carries, off the
      same Business row and helpers, so the two pages cannot disagree. */
   const revenueNow = Number(b.latestMonthlyRevenue) || null;
@@ -1428,28 +1427,36 @@ function Analytics({ b, series, products, similar, showSimilar = true, shade, on
 
   return (
     <>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_240px]">
-        <MetricCard metrics={sales} shade={shade} />
-        <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-1 xl:grid-rows-3">
-          <MiniStat
-            label="Margin"
-            value={percent(margin)}
-            sub={b.latestPeriod ? `${monthLabel(b.latestPeriod)} · profit ÷ revenue` : "Profit ÷ revenue"}
-            onClick={() => onTab("margin")}
-            action="Margin breakdown"
-          />
-          <MiniStat
-            label="To launch your own"
-            value={toTest === null ? "—" : `${exactMoney(toTest, b.currency)}*`}
-            sub={range ? `Estimated, ${exactMoney(range.low, b.currency)}–${exactMoney(range.high, b.currency)}` : toTest === null ? "Not researched yet" : `* ${FIXED_COSTS_NOTE}`}
-          />
-          <MiniStat
-            label="Age"
-            value={b.establishedAt ? ageLabel(b.establishedAt) : "—"}
-            sub={b.establishedAt ? `Listed ${monthLabel(b.establishedAt)}` : "Listing date unknown"}
-          />
-        </div>
+      {/* The three cards sit ABOVE the chart, and the chart is ONE chart:
+          revenue, profit and ad spend together on one axis, no tabs to move
+          between them (owner, 2026-12-02). */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <MiniStat
+          label="Margin"
+          value={percent(margin)}
+          sub={b.latestPeriod ? `${monthLabel(b.latestPeriod)} · profit ÷ revenue` : "Profit ÷ revenue"}
+          onClick={() => onTab("margin")}
+          action="Margin breakdown"
+        />
+        <MiniStat
+          label="To launch your own"
+          value={toTest === null ? "—" : `${exactMoney(toTest, b.currency)}*`}
+          sub={range ? `Estimated, ${exactMoney(range.low, b.currency)}–${exactMoney(range.high, b.currency)}` : toTest === null ? "Not researched yet" : `* ${FIXED_COSTS_NOTE}`}
+        />
+        <MiniStat
+          label="Age"
+          value={b.establishedAt ? ageLabel(b.establishedAt) : "—"}
+          sub={b.establishedAt ? `Listed ${monthLabel(b.establishedAt)}` : "Listing date unknown"}
+        />
       </div>
+      {chartPoints.length >= 2 && (
+        <PerformanceChart
+          points={chartPoints}
+          adSpend={rowsOfType(series ?? null, "ad_spend")}
+          timeline={timelineItems}
+          currency={b.currency}
+        />
+      )}
 
       {shade !== null && <Q4Summary revenue={s.revenue} year={shade} currency={b.currency} />}
 
