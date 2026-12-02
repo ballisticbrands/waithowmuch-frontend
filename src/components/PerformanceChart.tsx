@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import type { ChartPoint, MetricRow } from "@/lib/api";
 import type { Block } from "@/businesses/types";
 import { exactMoney, money, monthLabel } from "@/lib/format";
@@ -102,6 +102,7 @@ export function PerformanceChart({
   timeline,
   currency,
   detail,
+  header,
 }: {
   /** The revenue/profit pivot. */
   points: ChartPoint[];
@@ -115,6 +116,9 @@ export function PerformanceChart({
    *  period controls and the exact monthly table this chart deliberately does
    *  not. */
   detail?: { href: string; label: string };
+  /** Replaces the title row and the legend (the caller's own header carries the
+   *  series keys, figures and period control). */
+  header?: ReactNode;
 }) {
   const [bodyRef, width] = useMeasuredWidth();
   const [hover, setHover] = useState<{ kind: "month" | "event"; i: number } | null>(null);
@@ -240,6 +244,8 @@ export function PerformanceChart({
 
   return (
     <section data-perf="" aria-label="Revenue, profit and ad spend by month">
+      {header ?? (
+        <>
       <div data-perf-head="">
         <h2>Revenue, profit &amp; ad spend</h2>
         {/* No table and no period controls here: the Revenue section owns both,
@@ -279,6 +285,8 @@ export function PerformanceChart({
           </span>
         )}
       </div>
+        </>
+      )}
 
       <div data-perf-body="" ref={bodyRef}>
         <figure data-perf-figure="">

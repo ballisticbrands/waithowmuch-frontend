@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import {
   getBusiness, getMetrics, listBusinesses, linkFollowers, linkMetaNumber, rowsOfType, toChartPoints,
-  type BusinessCard, type BusinessDetail, type BusinessLink, type ListingDetail, type ListingRank, type MetricsResponse,
+  type BusinessCard, type BusinessDetail, type BusinessLink, type ChartPoint, type ListingDetail, type MetricRow, type ListingRank, type MetricsResponse,
 } from "@/lib/api";
 import { profileFor } from "@/businesses/index.mjs";
 import { TAB_IDS, TAB_LABEL, shownTabs, showsCaseStudyLink, SOCIALS_TAB_PLATFORMS, type BrandTabId } from "@/businesses/brand-tabs.mjs";
@@ -1400,6 +1400,55 @@ function useSeries(series: MetricsResponse | null) {
 
 const pct = (n: number) => `${n.toFixed(n < 10 ? 1 : 0)}%`;
 
+/** The Overview's chart card: revenue, profit and ad spend as lines on one
+ *  axis, and above them the MONTHLY average of each over the range picked
+ *  (3M = the last 3 months' average, ALL = every month with a figure). No
+ *  event dots. */
+const RANGE_MONTHS: Record<Range, number> = { "3M": 3, "6M": 6, "12M": 12, ALL: Infinity };
+
+function OverviewChart({ points, adSpend, currency }: { points: ChartPoint[]; adSpend: MetricRow[]; currency: string }) {
+  const [range, setRange] = useState<Range>("12M");
+  const n = RANGE_MONTHS[range];
+  const shown = Number.isFinite(n) ? points.slice(-n) : points;
+  const from = shown[0]?.periodStart ?? "";
+  const ads = adSpend.filter((r) => r.periodStart >= from);
+  const avg = (xs: Array<number | null>) => {
+    const v = xs.filter((x): x is number => x !== null && Number.isFinite(x));
+    return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null;
+  };
+  const stats: Array<{ key: "revenue" | "profit" | "ads"; label: string; value: number | null }> = [
+    { key: "revenue", label: "Revenue", value: avg(shown.map((p) => p.revenue)) },
+    { key: "profit", label: "Profit", value: avg(shown.map((p) => p.profit)) },
+    { key: "ads", label: "Ad spend", value: avg(ads.map((r) => Number(r.value))) },
+  ];
+  const months = shown.length;
+  const span = range === "ALL" ? `all ${months} months` : `last ${Math.min(months, n)} months`;
+  return (
+    <PerformanceChart
+      points={shown}
+      adSpend={ads}
+      timeline={[]}
+      currency={currency}
+      header={
+        <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="grid flex-1 grid-cols-3 gap-3">
+            {stats.map((x) => (
+              <div key={x.key} className="min-w-0">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-[color:var(--muted-foreground)]">
+                  <span data-perf-key={x.key} aria-hidden="true" /> {x.label}
+                </div>
+                <div className="mt-0.5 text-xl font-bold tracking-tight">{x.value === null ? "—" : money(x.value, currency)}</div>
+                <div className="text-[11px] text-[color:var(--muted-foreground)]">per month · avg of {span}</div>
+              </div>
+            ))}
+          </div>
+          <Segmented value={range} options={RANGES} onChange={setRange} />
+        </div>
+      }
+    />
+  );
+}
+
 // ─── Overview ────────────────────────────────────────────────────────
 
 function Analytics({ b, series, products, similar, showSimilar = true, shade, onTab, profile }: {
@@ -1413,8 +1462,6 @@ function Analytics({ b, series, products, similar, showSimilar = true, shade, on
   const summary = summaryFor(b.slug);
 
   const chartPoints = toChartPoints(series);
-  const timelineItems =
-    profile?.blocks.find((blk): blk is Extract<Block, { type: "timeline" }> => blk.type === "timeline")?.items ?? [];
   /* The same three figures the case study's headline row carries, off the
      same Business row and helpers, so the two pages cannot disagree. */
   const revenueNow = Number(b.latestMonthlyRevenue) || null;
@@ -1427,36 +1474,34 @@ function Analytics({ b, series, products, similar, showSimilar = true, shade, on
 
   return (
     <>
-      {/* The three cards sit ABOVE the chart, and the chart is ONE chart:
-          revenue, profit and ad spend together on one axis, no tabs to move
-          between them (owner, 2026-12-02). */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <MiniStat
-          label="Margin"
-          value={percent(margin)}
-          sub={b.latestPeriod ? `${monthLabel(b.latestPeriod)} · profit ÷ revenue` : "Profit ÷ revenue"}
-          onClick={() => onTab("margin")}
-          action="Margin breakdown"
-        />
-        <MiniStat
-          label="To launch your own"
-          value={toTest === null ? "—" : `${exactMoney(toTest, b.currency)}*`}
-          sub={range ? `Estimated, ${exactMoney(range.low, b.currency)}–${exactMoney(range.high, b.currency)}` : toTest === null ? "Not researched yet" : `* ${FIXED_COSTS_NOTE}`}
-        />
-        <MiniStat
-          label="Age"
-          value={b.establishedAt ? ageLabel(b.establishedAt) : "—"}
-          sub={b.establishedAt ? `Listed ${monthLabel(b.establishedAt)}` : "Listing date unknown"}
-        />
+      {/* One chart card with revenue, profit and ad spend together (no tabs); its
+          figures are MONTHLY averages over the range picked (3M, 6M, 12M, ALL).
+          Margin / To launch / Age sit to its right, as on the original v2
+          (owner, 2026-12-02). */}
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_240px]">
+        {chartPoints.length >= 2 ? (
+          <OverviewChart points={chartPoints} adSpend={rowsOfType(series ?? null, "ad_spend")} currency={b.currency} />
+        ) : <div />}
+        <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-1 xl:grid-rows-3">
+          <MiniStat
+            label="Margin"
+            value={percent(margin)}
+            sub={b.latestPeriod ? `${monthLabel(b.latestPeriod)} · profit ÷ revenue` : "Profit ÷ revenue"}
+            onClick={() => onTab("margin")}
+            action="Margin breakdown"
+          />
+          <MiniStat
+            label="To launch your own"
+            value={toTest === null ? "—" : `${exactMoney(toTest, b.currency)}*`}
+            sub={range ? `Estimated, ${exactMoney(range.low, b.currency)}–${exactMoney(range.high, b.currency)}` : toTest === null ? "Not researched yet" : `* ${FIXED_COSTS_NOTE}`}
+          />
+          <MiniStat
+            label="Age"
+            value={b.establishedAt ? ageLabel(b.establishedAt) : "—"}
+            sub={b.establishedAt ? `Listed ${monthLabel(b.establishedAt)}` : "Listing date unknown"}
+          />
+        </div>
       </div>
-      {chartPoints.length >= 2 && (
-        <PerformanceChart
-          points={chartPoints}
-          adSpend={rowsOfType(series ?? null, "ad_spend")}
-          timeline={timelineItems}
-          currency={b.currency}
-        />
-      )}
 
       {shade !== null && <Q4Summary revenue={s.revenue} year={shade} currency={b.currency} />}
 
