@@ -13195,7 +13195,7 @@ export const PROFILES = {
       {
         type: 'prose',
         text:
-          'Sales rose from a few hundred decks in January 2025 to the teens of thousands by autumn, and have not had a quiet month since: apart from the two gifting peaks, every month of 2026 sold between 6,000 and 20,000. About two thirds of each month is kept after Amazon’s two fees, a cost to make that nobody quoted, an assumed tariff and almost no Amazon advertising.',
+          'Sales rose from a few hundred decks in January 2025 to the teens of thousands by autumn, and have not had a quiet month since: apart from the two gifting peaks, every month of 2026 sold between 6,000 and 20,000. About two thirds of each month is kept after Amazon’s two fees, a cost to make that nobody quoted, an assumed tariff and a modelled 1.6% of revenue on Amazon ads.',
       },
       {
         type: 'prose',
@@ -13248,7 +13248,7 @@ export const PROFILES = {
       {
         type: 'callout',
         text:
-          'Revenue is a floor and profit is a ceiling. The profit rests on a cost to make that is one supplier’s listed price, not a quote to this brand, and November is the peak month, a fifth of the trailing year.',
+          'Revenue is a floor and profit is a ceiling. The profit rests on a cost to make that is one supplier’s listed price, not a quote to this brand, and on Amazon ads that are a modelled estimate of Sponsored Products on the keywords seen, not the whole ad bill. November is the peak month, a fifth of the trailing year.',
       },
 
       { type: 'section', id: 'how-it-sells', title: 'How it sells', group: 'What it earns', asOf: true },
@@ -13379,7 +13379,7 @@ export const PROFILES = {
             label: 'Advertising',
             pct: -TALES_AD.ratePct.central,
             amount: TALES_AD_PER_SALE,
-            detail: `Modelled, not observed: about ${monthUsd(TALES_AD.monthlyUsd.central)} a month, ${linePct(TALES_AD.ratePct.central)} of November’s revenue (band ${talesBand(TALES_AD.monthlyUsd)}). A floor: it cannot see ads on product pages, automatic campaigns, Sponsored Brands or Display, and says nothing of ads off Amazon, which the brand’s site suggests are the bigger spend.`,
+            detail: `Modelled, not observed: about ${monthUsd(TALES_AD.monthlyUsd.central)} a month, ${linePct(TALES_AD.ratePct.central)} of November’s revenue (range ${talesBand(TALES_AD.monthlyUsd)}). It covers Sponsored Products on the keywords where an ad of theirs was seen, and nothing else: Sponsored Brands, Sponsored Display, product targeting, automatic campaigns and keywords outside the top 500 are not counted, so it can understate the Amazon bill. It says nothing of ads off Amazon, which the brand’s site suggests are the bigger spend.`,
             links: [
               { label: 'See the ad spend behind this line', href: '/business/tales/advertising/#ad-spend' },
               { label: 'If you want to go in depth, go to the Advertising section', href: '/business/tales/advertising/' },
@@ -13387,7 +13387,7 @@ export const PROFILES = {
           },
         ],
         note:
-          'Cost basis: the cost to make is one supplier’s listed price, not a quote; the tariff assumes China origin; advertising is a modelled keyword floor. Returns, payroll, warehousing, storage and overhead are not deducted, and the badge floor understates revenue, so this is a ceiling on profit.',
+          'Cost basis: the cost to make is one supplier’s listed price, not a quote; the tariff assumes China origin; advertising is a modelled estimate of Sponsored Products on the keywords seen. Returns, payroll, warehousing, storage and overhead are not deducted, and the badge floor understates revenue, so this is a ceiling on profit.',
       },
       {
         type: 'prose',
@@ -13397,13 +13397,13 @@ export const PROFILES = {
       {
         type: 'callout',
         text:
-          'The one line that could move this margin is the cost to make. At the assumed 1.75x uplift, $3.15 a deck, and a 20% tariff the margin before ads is 61.7%; at the 10,000-unit tier, $1.60, it is 66.5%. Every dollar it is off moves the margin by about three points, its tariff included. And the ads line is a floor from outside the account: at 10% of revenue the margin would be 55.8%, at 20% 45.8%.',
+          'The one line that could move this margin is the cost to make. At the assumed 1.75x uplift, $3.15 a deck, and a 20% tariff the margin before ads is 61.7%; at the 10,000-unit tier, $1.60, it is 66.5%. Every dollar it is off moves the margin by about three points, its tariff included. And the ads line is modelled from outside the account and covers Sponsored Products only: at 10% of revenue the margin would be 55.8%, at 20% 45.8%.',
       },
 
       {
         type: 'callout',
         text:
-          'This margin counts Amazon’s costs and Amazon’s ads only. Marketing off Amazon is modelled at roughly 13% of Amazon revenue in November (range about 3% to 43%) and is not deducted: with it the margin before Amazon ads would be about 53% at the centre, and about 23% to 63% across the range. TikTok creators’ commission, about 4% of that month’s Amazon revenue, is a further cost on a different channel. See the Advertising section for the lines behind it.',
+          'This margin counts Amazon’s costs and Amazon’s modelled ads only. Marketing off Amazon is modelled at roughly 13% of Amazon revenue in November (range about 3% to 43%) and is not deducted: with it the margin would be about 51% at the centre, and about 21% to 61% across the range. TikTok creators’ commission, about 4% of that month’s Amazon revenue, is a further cost on a different channel. See the Advertising section for the lines behind it.',
         links: [{ label: 'See the off-Amazon advertising', href: '/business/tales/advertising/' }],
       },
 
@@ -13412,9 +13412,9 @@ export const PROFILES = {
         type: 'strategy',
         label: TALES_AD.strategy,
         points: [
-          'About a third of the modelled ad spend sits on their own name — “tales family edition game” and the like — where an ad of theirs held the first sponsored slot in the New York read.',
-          'Of the fifteen biggest generic searches their listings rank on, they buy two, “family game night” and “family”, and not “family games”, “games for kids” or “monopoly”.',
-          'Ads of theirs were seen on 43 keywords in Jungle Scout’s data and the spend is a floor: automatic campaigns, product-page ads, Sponsored Brands and Display are invisible from outside.',
+          'Little of the modelled ad spend, about 3%, sits on their own name; an ad of theirs held the first sponsored slot on “tales family edition game” in the New York read. Most of it sits on generic and gifting searches such as “thanksgiving”, “family card games” and “family game night”. Jungle Scout shows a sponsored rank on “thanksgiving” that the live read did not confirm.',
+          'Of the fifteen biggest generic searches their listings rank on, they buy five, and not “family games”, “games for kids” or “exploding kittens”.',
+          'An ad of theirs held a sponsored rank on 230 of the 500 biggest keywords Jungle Scout lists for the deck. The spend is modelled Sponsored Products on those keywords only: Sponsored Brands, Sponsored Display, product targeting, automatic campaigns and smaller keywords are not counted.',
           'Off Amazon the ad libraries were read: about 670 active US ads on the brand’s Meta page, 19 Google creatives live in November and no paid Google search keywords. Spend there is modelled, not seen, and kept out of the margin.',
         ],
       },
@@ -13431,7 +13431,7 @@ export const PROFILES = {
       {
         type: 'prose',
         text:
-          'The Amazon ad line is a keyword floor, and the brand reads as a paid-social operation. The keyword model saw ads on 43 searches and sampled mostly large generic terms, so it understates what they buy on the terms that matter: a live read found their ad first in the sponsored results on conversation starters, family conversation cards, family dinner cards and question cards. A coarser later estimate put Amazon advertising nearer a few percent of revenue, still modelled. The line in the margin is the floor above, unchanged.',
+          'The Amazon ad line counts Sponsored Products on the 230 keywords where an ad of theirs held a sponsored rank, priced at click rates and costs per click measured on six real ad accounts, none in this category. It cannot see Sponsored Brands, Display, product targeting or automatic campaigns, and the brand reads as a paid-social operation, so the Amazon bill may be larger than the line. A live read in New York found their ad first in the sponsored results on “family card games”, “conversation cards” and “tales family edition game”, and third on “family game night”. An earlier version of this page showed 0.3% of revenue; that method counted too little and is retired.',
       },
       {
         type: 'prose',
@@ -13444,10 +13444,10 @@ export const PROFILES = {
           {
             label: 'Amazon Sponsored Products',
             value: `≈ ${monthUsd(TALES_AD.monthlyUsd.central)} a month, ${linePct(TALES_AD.ratePct.central)} of revenue — modelled`,
-            counted: 'Ads on 43 of 677 keywords the listings rank on — Jungle Scout share of voice; a New York read of 18 searches',
+            counted: 'A sponsored rank on 230 of the 500 biggest keywords for the deck — Jungle Scout; a New York read of 13 searches, 2 December',
             flag: true,
             note:
-              `amazon-adspend-spy: per keyword, searches × their share of the sponsored results × a click rate × Amazon’s bid; band ${talesBand(TALES_AD.monthlyUsd)}. The click rate, 3.0% (1.8–4.5%), is borrowed from another brand because no row here was sponsored-dominant enough to measure one. A floor: ads on product pages, automatic campaigns, Sponsored Brands and Display are invisible.`,
+              `amazon-adspend-spy: per keyword, searches × the click rate for their sponsored rank × Jungle Scout’s bid × the ratio of billed cost per click to that bid; range ${talesBand(TALES_AD.monthlyUsd)}, the 25th to 75th percentile of the inputs. The click rates and the ratio were measured on six real ad accounts in November, none in this category, so they are borrowed, not this brand’s. It counts Sponsored Products on those keywords only; on the real accounts the keywords Jungle Scout shows carried 9% to 42% of that spend. Cross-check: the central spend implies about 4,500 ad orders, 10% of November’s units.`,
           },
           {
             label: 'Meta — Facebook and Instagram ads',
@@ -13567,7 +13567,7 @@ export const PROFILES = {
       {
         type: 'valuation-board',
         note:
-          'The brand’s own store is excluded and unsized. The profit being multiplied rests on a cost to make nobody quoted and an assumed tariff, deducts no overhead and sits on badge floors, so this figure is an upper bound — and it assumes the Amazon seller can sell the brand, which depends on how it relates to the company that holds the trademark.',
+          'The brand’s own store is excluded and unsized. The profit being multiplied rests on a cost to make nobody quoted and an assumed tariff, deducts no overhead and sits on badge floors and Amazon ads that count Sponsored Products only, so this figure is an upper bound — and it assumes the Amazon seller can sell the brand, which depends on how it relates to the company that holds the trademark.',
       },
       {
         type: 'prose',
