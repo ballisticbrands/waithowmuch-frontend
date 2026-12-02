@@ -224,7 +224,8 @@ const DT_COST = {
 const dtBand = (m) => `${monthUsd(m.low)}–${monthUsd(m.high)} a month`;
 const DT_AD_PER_SALE = +((DT_COST.price * DT_AD.ratePct.central) / 100).toFixed(2);
 
-/* TALES' November 2026 unit economics: pnl.json lines at $39 — the backend seed's
+/* TALES' unit economics at the $39.00 LIST price (the average price paid in
+   November 2026 was $35.92: see talesAt below): pnl.json lines at $39 — the backend seed's
    COST_LINES (seed-tales.ts, generated from the same file). make is MODELLED, not
    a quote; the tariff is ASSUMED; advertising is TALES_AD, never typed. */
 const TALES_COST = {
@@ -238,6 +239,19 @@ const TALES_COST = {
 };
 const talesBand = (m) => `${monthUsd(m.low)}–${monthUsd(m.high)} a month`;
 const TALES_AD_PER_SALE = +((TALES_COST.price * TALES_AD.ratePct.central) / 100).toFixed(2);
+/* The same per-deck costs at a price: the list price, $39.00, and the average
+   price paid in November 2026, $35.92 (pnl.json months[2026-11].byKind.deck.price:
+   revenue $1,625,179.50 / 45,250 units). Referral is 15% of the price; the rest
+   are dollars per deck, so a lower price leaves a smaller share. */
+const TALES_NOV_PRICE = 35.92;
+const talesAt = (price) => {
+  const referral = price * 0.15;
+  const before = price - referral - TALES_COST.fba - TALES_COST.make - TALES_COST.tariff - 0.254;
+  const ads = (price * TALES_AD.ratePct.central) / 100;
+  return { price, referral, before, beforePct: (before / price) * 100, ads, after: before - ads, afterPct: ((before - ads) / price) * 100 };
+};
+const TALES_LIST_ROW = talesAt(TALES_COST.price);
+const TALES_NOV_ROW = talesAt(TALES_NOV_PRICE);
 
 /* Doctor Jupiter's listing photos, by ASIN, from our bucket (products/doctor-jupiter/).
    Values are the content hashes the upload printed; keyed by ASIN so no row types
@@ -13084,7 +13098,7 @@ export const PROFILES = {
           topMarketplaceSharePct: 100,
           marketplaces: ['US', 'CA'],
           /* From score-valuation.mjs, never typed. */
-          peakMonthSharePct: 20.33,
+          peakMonthSharePct: 19.22,
           /* RULE 3: offAmazonSharePct unset. tales.com is real and unsized. */
         },
       },
@@ -13145,14 +13159,14 @@ export const PROFILES = {
     },
 
     intro:
-      'TALES sells decks of 150 conversation questions in a dozen editions, from Family and Couples to Teens, Friends and sports debates, for $39 each. A Utah seller account sells them on Amazon; a Provo company runs the brand’s own store.',
+      'TALES sells decks of 150 conversation questions in a dozen editions, from Family and Couples to Teens, Friends and sports debates, at a $39 list price. A Utah seller account sells them on Amazon; a Provo company runs the brand’s own store.',
 
     blocks: [
       { type: 'heading', text: 'A deck of questions, in a dozen editions' },
       {
         type: 'prose',
         text:
-          'Each deck is 150 question cards in a box, and the edition is the audience: Family, Kids, Teens, Friends, Couples, Life Story, Women’s, and in August 2026 a second volume of Family and Couples and three debate decks for movie, sports and music fans. Four Spanish editions followed in November 2026. They share one Amazon listing family and one price, $39, which has held across every edition for the whole of the series.',
+          'Each deck is 150 question cards in a box, and the edition is the audience: Family, Kids, Teens, Friends, Couples, Life Story, Women’s, and in August 2026 a second volume of Family and Couples and three debate decks for movie, sports and music fans. Four Spanish editions followed in November 2026. They share one Amazon listing family and one list price, $39. The price actually paid has not always been $39: the month’s average buy-box price sat between $37 and $39 in most months of the series, fell to $29.99 for the Family Edition in March 2025, and averaged $35.92 in November 2026, when the Family Edition dropped to $29.99 for Black Friday week.',
       },
       {
         type: 'prose',
@@ -13195,12 +13209,12 @@ export const PROFILES = {
       {
         type: 'prose',
         text:
-          'Sales rose from a few hundred decks in January 2025 to the teens of thousands by autumn, and have not had a quiet month since: apart from the two gifting peaks, every month of 2026 sold between 6,000 and 20,000. About two thirds of each month is kept after Amazon’s two fees, a cost to make that nobody quoted, an assumed tariff and a modelled 1.6% of revenue on Amazon ads.',
+          'Sales rose from a few hundred decks in January 2025 to the teens of thousands by autumn, and have not had a quiet month since: apart from the two gifting peaks, every month of 2026 sold between 6,000 and 20,000. About 64% of the trailing year’s revenue is kept after Amazon’s two fees, a cost to make that nobody quoted, an assumed tariff and a modelled 1.7% of revenue on Amazon ads; a month with a discount keeps less, because most of the costs are per deck and do not fall with the price.',
       },
       {
         type: 'prose',
         text:
-          'The series is a floor twice over. Each point is Amazon’s own “bought in past month” badge on each listing at a month end, which Amazon rounds down, priced at $39. And the thirteen listings are one variation family sharing one sales rank, so the badges are read per edition and not checked against a family total. Against the hero’s sales rank the series holds up in every month but one: December 2025 shows more decks than its rank of that month supports, and is the weakest point on the chart.',
+          'The series is a floor twice over. Each point is Amazon’s own “bought in past month” badge on each listing at a month end, which Amazon rounds down, priced at that listing’s average buy-box price in that month, not at today’s $39. And the thirteen listings are one variation family sharing one sales rank, so the badges are read per edition and not checked against a family total. Against the hero’s sales rank the series holds up in every month but one: December 2025 shows more decks than its rank of that month supports, and is the weakest point on the chart.',
       },
       { type: 'chart' },
       {
@@ -13216,10 +13230,10 @@ export const PROFILES = {
       },
       {
         type: 'breakdown',
-        intro: 'The Family Edition is 44% of the month, and seven editions carry nearly all of the rest.',
+        intro: 'The Family Edition is 45% of the month, and seven editions carry nearly all of the rest.',
         items: TALES_BREAKDOWN,
         note:
-          '“Sold / mo” is Amazon’s own badge at the month end, a band, hence n+. Revenue is that band times each listing’s buy box, so every row is a floor. Three listings carry no badge and count as zero: two bundles and the Spanish editions listed in November. Resellers hold between 0% and 20% of the buy box on the editions and the sales through their offers are counted here, since the units came from the same listings.',
+          '“Sold / mo” is Amazon’s own badge at the month end, a band, hence n+. Revenue is that band times each listing’s average buy-box price in November, so every row is a floor. Three listings carry no badge and count as zero: two bundles and the Spanish editions listed in November. Resellers hold between 0% and 20% of the buy box on the editions and the sales through their offers are counted here, since the units came from the same listings.',
       },
       {
         type: 'channels',
@@ -13231,7 +13245,7 @@ export const PROFILES = {
             counted: 'Kalodata’s estimate for the “Tales Co” brand shop: $1,786,296 on 60,127 units over the 365 days to 1 December, and $583,558 on 20,855 units in November. No month-by-month series was collected, so none of it is on the chart.',
             flag: true,
             note:
-              'Creators sell it: 92.8% of the year and 99.5% of November came through affiliates, paid on commission (12% is listed, about $70,000 in November on that rate, derived), and 1,100 creators sold it that month. The average price, $29.71, sits under Amazon’s $39, which points to bundles or discounts. A third-party estimate, never seller data.',
+              'Creators sell it: 92.8% of the year and 99.5% of November came through affiliates, paid on commission (12% is listed, about $70,000 in November on that rate, derived), and 1,100 creators sold it that month. The average price, $29.71, sits under Amazon’s $35.92 November average ($39 list), which points to bundles or discounts. A third-party estimate, never seller data.',
           },
           {
             label: 'Own store — tales.com',
@@ -13240,7 +13254,7 @@ export const PROFILES = {
             counted: '98,973 visits to tales.com in October (SimilarWeb estimate, 39% under September). No orders were counted.',
             flag: true,
             note:
-              'One to three visits in a hundred converting at $39, both assumed; the middle, about $77,000, is 11% of what Amazon sold that month. It is a ceiling, because Amazon’s figure is a floor, and bundles would raise the order value. Nearly all outgoing clicks go to Shop Pay: the store sells direct and sends no one to Amazon.',
+              'One to three visits in a hundred converting at $39, both assumed; the middle, about $77,000, is 13% of what Amazon sold that month. It is a ceiling, because Amazon’s figure is a floor, and bundles would raise the order value. Nearly all outgoing clicks go to Shop Pay: the store sells direct and sends no one to Amazon.',
           },
         ],
         note: 'None of this is in the headline, the chart, the margin or the valuation: they count Amazon US alone.',
@@ -13267,7 +13281,7 @@ export const PROFILES = {
       {
         type: 'lede',
         text:
-          'Of a $39 deck, close to two thirds is left once Amazon’s two fees, the cost to make it, a tariff and advertising are paid — on a cost to make that is a price list read, not a quote, and a tariff that assumes China.',
+          'Of a $39 deck, about 64% is left once Amazon’s two fees, the cost to make it, a tariff and advertising are paid, and 62.5% at the $35.92 that was the average price paid in November — on a cost to make that is a price list read, not a quote, and a tariff that assumes China.',
       },
       {
         type: 'prose',
@@ -13322,7 +13336,7 @@ export const PROFILES = {
       },
       {
         type: 'margin',
-        basis: { label: 'Selling price', value: TALES_COST.price },
+        basis: { label: 'List price', value: TALES_COST.price },
         lines: [
           {
             label: 'Cost of goods',
@@ -13330,7 +13344,7 @@ export const PROFILES = {
             pct: -TALES_COST.makePct,
             amount: TALES_COST.make,
             detail:
-              'Modelled: $1.80, Jiangsu Hicreate’s listed price for 150 cards in a rigid gold-foil box at 5,000 units ($1.60 at 10,000). Not a quote to TALES, and the card is smaller and the box spec thinner than a premium deck’s: at the assumed 1.75x uplift, $3.15, the margin before ads would be 61.7%.',
+              'Modelled: $1.80, Jiangsu Hicreate’s listed price for 150 cards in a rigid gold-foil box at 5,000 units ($1.60 at 10,000). Not a quote to TALES, and the card is smaller and the box spec thinner than a premium deck’s: at the assumed 1.75x uplift, $3.15, the margin before ads would be 61.7% at the $39 list price.',
             links: [
               { label: 'See landed cost above', href: '#landed-cost' },
               { label: 'See COGS breakdown above', href: '#cogs-breakdown' },
@@ -13379,7 +13393,7 @@ export const PROFILES = {
             label: 'Advertising',
             pct: -TALES_AD.ratePct.central,
             amount: TALES_AD_PER_SALE,
-            detail: `Modelled, not observed: about ${monthUsd(TALES_AD.monthlyUsd.central)} a month, ${linePct(TALES_AD.ratePct.central)} of November’s revenue (range ${talesBand(TALES_AD.monthlyUsd)}). It covers Sponsored Products on the keywords where an ad of theirs was seen, and nothing else: Sponsored Brands, Sponsored Display, product targeting, automatic campaigns and keywords outside the top 500 are not counted, so it can understate the Amazon bill. It says nothing of ads off Amazon, which the brand’s site suggests are the bigger spend.`,
+            detail: `Modelled, not observed: about ${monthUsd(TALES_AD.monthlyUsd.central)} a month, ${linePct(TALES_AD.ratePct.central)} of November’s revenue (range ${talesBand(TALES_AD.monthlyUsd)}). It covers Sponsored Products on the keywords where an ad of theirs was seen, and nothing else: Sponsored Brands, Sponsored Display, product targeting, automatic campaigns and keywords outside the top 500 are not counted, so it can understate the Amazon bill. It says nothing of ads off Amazon, which the brand’s site suggests are the bigger spend. The rate is that spend over November’s revenue; at the $39 list price it is shown here as ${lineUsd(TALES_AD_PER_SALE)} a deck, and the November decks, sold for less, carried $0.61 each.`,
             links: [
               { label: 'See the ad spend behind this line', href: '/business/tales/advertising/#ad-spend' },
               { label: 'If you want to go in depth, go to the Advertising section', href: '/business/tales/advertising/' },
@@ -13387,7 +13401,24 @@ export const PROFILES = {
           },
         ],
         note:
-          'Cost basis: the cost to make is one supplier’s listed price, not a quote; the tariff assumes China origin; advertising is a modelled estimate of Sponsored Products on the keywords seen. Returns, payroll, warehousing, storage and overhead are not deducted, and the badge floor understates revenue, so this is a ceiling on profit.',
+          'Drawn at the $39.00 list price; the table below puts it beside November’s $35.92 average. Cost basis: the cost to make is one supplier’s listed price, not a quote; the tariff assumes China origin; advertising is a modelled estimate of Sponsored Products on the keywords seen. Returns, payroll, warehousing, storage and overhead are not deducted, and the badge floor understates revenue, so this is a ceiling on profit.',
+      },
+      {
+        type: 'table',
+        id: 'margin-by-price',
+        caption: 'One deck, at the list price and at what was paid in November',
+        columns: ['Per deck', 'At the $39.00 list price', `At $${TALES_NOV_PRICE.toFixed(2)}, November’s average paid`],
+        rows: [
+          ['Price paid', lineUsd(TALES_LIST_ROW.price), lineUsd(TALES_NOV_ROW.price)],
+          ['Amazon referral fee, 15% of the price', lineUsd(TALES_LIST_ROW.referral), lineUsd(TALES_NOV_ROW.referral)],
+          ['FBA fulfilment', lineUsd(TALES_COST.fba), lineUsd(TALES_COST.fba)],
+          ['Cost to make, tariff and shipping', lineUsd(TALES_COST.make + TALES_COST.tariff + 0.254), lineUsd(TALES_COST.make + TALES_COST.tariff + 0.254)],
+          ['Left before advertising', `${lineUsd(TALES_LIST_ROW.before)} (${TALES_LIST_ROW.beforePct.toFixed(1)}%)`, `${lineUsd(TALES_NOV_ROW.before)} (${TALES_NOV_ROW.beforePct.toFixed(1)}%)`],
+          [`Advertising, ${linePct(TALES_AD.ratePct.central)} of revenue`, lineUsd(TALES_LIST_ROW.ads), lineUsd(TALES_NOV_ROW.ads)],
+          ['Left after advertising', `${lineUsd(TALES_LIST_ROW.after)} (${TALES_LIST_ROW.afterPct.toFixed(1)}%)`, `${lineUsd(TALES_NOV_ROW.after)} (${TALES_NOV_ROW.afterPct.toFixed(1)}%)`],
+        ],
+        note:
+          'The Margin breakdown above is drawn at the $39.00 list price. November’s decks sold for $35.92 on average, because the Family Edition and several others were discounted over Black Friday week, so the month’s margin is the right-hand column: 62.5%, not 64.1%. Referral is a share of the price; the fulfilment fee, the cost to make, the tariff and shipping are dollars per deck and do not fall when the price does, so a discount costs more than its percentage. Every month on the chart is computed the same way from its own average price. The $0.61 of advertising on the right is the $27,479 a month modelled over November’s 45,250 decks.',
       },
       {
         type: 'prose',
@@ -13397,13 +13428,13 @@ export const PROFILES = {
       {
         type: 'callout',
         text:
-          'The one line that could move this margin is the cost to make. At the assumed 1.75x uplift, $3.15 a deck, and a 20% tariff the margin before ads is 61.7%; at the 10,000-unit tier, $1.60, it is 66.5%. Every dollar it is off moves the margin by about three points, its tariff included. And the ads line is modelled from outside the account and covers Sponsored Products only: at 10% of revenue the margin would be 55.8%, at 20% 45.8%.',
+          'The one line that could move this margin is the cost to make. At November’s average price paid, $35.92, the margin before ads is 64.2%; at the assumed 1.75x uplift, $3.15 a deck, and a 20% tariff it is 59.7%, and at the 10,000-unit tier, $1.60, it is 64.9% (at the $39 list price: 61.7% and 66.5%). Every dollar it is off moves the margin by about three points, its tariff included. And the ads line is modelled from outside the account and covers Sponsored Products only: at 10% of revenue the margin would be 54.2%, at 20% 44.2%.',
       },
 
       {
         type: 'callout',
         text:
-          'This margin counts Amazon’s costs and Amazon’s modelled ads only. Marketing off Amazon is modelled at roughly 13% of Amazon revenue in November (range about 3% to 43%) and is not deducted: with it the margin would be about 51% at the centre, and about 20% to 62% across the range. TikTok creators’ commission, about 4% of that month’s Amazon revenue, is a further cost on a different channel. See the Advertising section for the lines behind it.',
+          'This margin counts Amazon’s costs and Amazon’s modelled ads only. Marketing off Amazon is modelled at roughly 14% of Amazon revenue in November (range about 3% to 47%) and is not deducted: with it the margin would be about 48% at the centre, and about 15% to 61% across the range. TikTok creators’ commission, about 4% of that month’s Amazon revenue, is a further cost on a different channel. See the Advertising section for the lines behind it.',
         links: [{ label: 'See the off-Amazon advertising', href: '/business/tales/advertising/' }],
       },
 
@@ -13479,7 +13510,7 @@ export const PROFILES = {
             counted: 'No ad library lists these networks; display is about a fifth of tales.com’s October visits.',
             flag: true,
             note:
-              'All four lines total about $229,000 in November, 13% of Amazon revenue and a range of 3% to 43%: the range is every input at its floor and ceiling together and is far wider than any likely outcome.',
+              'All four lines total about $229,000 in November, 14% of Amazon revenue and a range of 3% to 47%: the range is every input at its floor and ceiling together and is far wider than any likely outcome.',
           },
         ],
         note: 'Spend is never observed. Each off-Amazon figure is a modelled central with the range its inputs allow, and none is in the margin or the Ad spend table below, which count Amazon ads only.',
@@ -13494,7 +13525,7 @@ export const PROFILES = {
           ...TALES_AD.products.map((p) => [p.label, monthUsd(p.monthlyUsd.central), linePct(p.ratePct.central), lineUsd((TALES_COST.price * p.ratePct.central) / 100), `Modelled: ${talesBand(p.monthlyUsd)}`]),
           ['Total — the margin line', monthUsd(TALES_AD.monthlyUsd.central), linePct(TALES_AD.ratePct.central), lineUsd(TALES_AD_PER_SALE), `Modelled: ${talesBand(TALES_AD.monthlyUsd)}`],
         ],
-        note: 'What the Margin breakdown takes off for Amazon advertising, line for line. Per sale is the share of the $39 price.',
+        note: 'What the Margin breakdown takes off for Amazon advertising, line for line. Per sale is the share of the $39 list price; spread over the 45,250 decks November sold, at their average $35.92, the same spend is $0.61 a deck.',
       },
 
       { type: 'section', id: 'traffic', title: 'Socials and traffic', group: 'Where demand comes from', asOf: true },

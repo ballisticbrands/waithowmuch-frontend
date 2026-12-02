@@ -19,24 +19,24 @@ export const AD_SPEND = {
     "high": 43755
   },
   "ratePct": {
-    "low": 0.499,
-    "central": 1.558,
-    "high": 2.481
+    "low": 0.542,
+    "central": 1.691,
+    "high": 2.692
   },
   "products": [
     {
       "id": "deck",
       "label": "TALES 150 conversation-card deck (all editions)",
-      "price": 39,
+      "price": 35.9157,
       "monthlyUsd": {
         "low": 8805,
         "central": 27479,
         "high": 43755
       },
       "ratePct": {
-        "low": 0.499,
-        "central": 1.558,
-        "high": 2.481
+        "low": 0.542,
+        "central": 1.691,
+        "high": 2.692
       },
       "perUnit": 0.61
     }

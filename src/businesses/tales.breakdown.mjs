@@ -1,4 +1,4 @@
-/* GENERATED from research/tales/keepa (Nov 2026 month-end badges x buy box) - bucket photos uploaded 2026-12-01. */
+/* GENERATED from research/tales/keepa (Nov 2026 month-end badges x each listing's November average buy-box price, keepa/price-history.json; was x today's price until 2026-12-03) - bucket photos uploaded 2026-12-01. */
 const BUCKET = 'https://storage.googleapis.com/verifiedmargins/products/tales/';
 const PHOTOS = {
   "B0DMTRVWLH": "92ad451777d4143109b81b9bfce47c934f9c6076a249f1cb5064bb94b668a3ba",
@@ -17,17 +17,17 @@ const PHOTOS = {
 };
 export const talesPhoto = (asin) => PHOTOS[asin] && `${BUCKET}${PHOTOS[asin]}.jpg`;
 export const TALES_BREAKDOWN = [
-  { name: "TALES 150 Conversation Cards, Family Edition", asin: 'B0DT3P6M5Q', listed: '2025-01-15', sold: 20000, price: 39.0, revenue: 780000.0, image: talesPhoto('B0DT3P6M5Q') },
-  { name: "TALES 150 Conversation Cards, Family Edition, Volume 2", asin: 'B0HFLG3HLS', listed: '2026-08-24', sold: 6000, price: 39.0, revenue: 234000.0, image: talesPhoto('B0HFLG3HLS') },
-  { name: "TALES 150 Conversation Cards, Kids Edition", asin: 'B0FT71Q8G6', listed: '2025-09-29', sold: 6000, price: 39.0, revenue: 234000.0, image: talesPhoto('B0FT71Q8G6') },
-  { name: "TALES 150 Conversation Cards, Couples Edition", asin: 'B0DMTRVWLH', listed: '2024-11-12', sold: 5000, price: 39.0, revenue: 195000.0, image: talesPhoto('B0DMTRVWLH') },
-  { name: "TALES 150 Conversation Cards, Friends Edition", asin: 'B0FT6TY91F', listed: '2025-09-29', sold: 3000, price: 39.0, revenue: 117000.0, image: talesPhoto('B0FT6TY91F') },
-  { name: "TALES 150 Conversation Cards, Teens Edition", asin: 'B0FT6W6RTD', listed: '2025-09-29', sold: 3000, price: 39.0, revenue: 117000.0, image: talesPhoto('B0FT6W6RTD') },
-  { name: "TALES 150 Conversation Cards, Life Story Edition", asin: 'B0DNLVKGJC', listed: '2024-11-19', sold: 1000, price: 39.0, revenue: 39000.0, image: talesPhoto('B0DNLVKGJC') },
-  { name: "TALES 150 Conversation Cards, Couples Edition, Volume 2", asin: 'B0HFLB5NH8', listed: '2026-08-24', sold: 500, price: 39.0, revenue: 19500.0, image: talesPhoto('B0HFLB5NH8') },
-  { name: "TALES 150 Conversation Cards, Movies & TV Debates", asin: 'B0HFM75F28', listed: '2026-08-24', sold: 300, price: 36.99, revenue: 11097.0, image: talesPhoto('B0HFM75F28') },
-  { name: "TALES 150 Conversation Cards, Women's Edition", asin: 'B0HFLPVG98', listed: '2026-08-24', sold: 200, price: 39.0, revenue: 7800.0, image: talesPhoto('B0HFLPVG98') },
-  { name: "TALES 150 Conversation Cards, Sports Debates", asin: 'B0HFLQL14Z', listed: '2026-08-24', sold: 100, price: 36.99, revenue: 3699.0, image: talesPhoto('B0HFLQL14Z') },
-  { name: "TALES 150 Conversation Cards, Music Debates", asin: 'B0HFLKWNC7', listed: '2026-08-24', sold: 100, price: 36.99, revenue: 3699.0, image: talesPhoto('B0HFLKWNC7') },
+  { name: "TALES 150 Conversation Cards, Family Edition", asin: 'B0DT3P6M5Q', listed: '2025-01-15', sold: 20000, price: 36.83, revenue: 736600.0, image: talesPhoto('B0DT3P6M5Q') },
+  { name: "TALES 150 Conversation Cards, Kids Edition", asin: 'B0FT71Q8G6', listed: '2025-09-29', sold: 6000, price: 35.40, revenue: 212400.0, image: talesPhoto('B0FT71Q8G6') },
+  { name: "TALES 150 Conversation Cards, Family Edition, Volume 2", asin: 'B0HFLG3HLS', listed: '2026-08-24', sold: 6000, price: 34.68, revenue: 208080.0, image: talesPhoto('B0HFLG3HLS') },
+  { name: "TALES 150 Conversation Cards, Couples Edition", asin: 'B0DMTRVWLH', listed: '2024-11-12', sold: 5000, price: 35.40, revenue: 177000.0, image: talesPhoto('B0DMTRVWLH') },
+  { name: "TALES 150 Conversation Cards, Friends Edition", asin: 'B0FT6TY91F', listed: '2025-09-29', sold: 3000, price: 35.40, revenue: 106200.0, image: talesPhoto('B0FT6TY91F') },
+  { name: "TALES 150 Conversation Cards, Teens Edition", asin: 'B0FT6W6RTD', listed: '2025-09-29', sold: 3000, price: 35.40, revenue: 106200.0, image: talesPhoto('B0FT6W6RTD') },
+  { name: "TALES 150 Conversation Cards, Life Story Edition", asin: 'B0DNLVKGJC', listed: '2024-11-19', sold: 1000, price: 35.40, revenue: 35400.0, image: talesPhoto('B0DNLVKGJC') },
+  { name: "TALES 150 Conversation Cards, Couples Edition, Volume 2", asin: 'B0HFLB5NH8', listed: '2026-08-24', sold: 500, price: 39.00, revenue: 19500.0, image: talesPhoto('B0HFLB5NH8') },
+  { name: "TALES 150 Conversation Cards, Movies & TV Debates", asin: 'B0HFM75F28', listed: '2026-08-24', sold: 300, price: 30.32, revenue: 9096.0, image: talesPhoto('B0HFM75F28') },
+  { name: "TALES 150 Conversation Cards, Women's Edition", asin: 'B0HFLPVG98', listed: '2026-08-24', sold: 200, price: 35.70, revenue: 7140.0, image: talesPhoto('B0HFLPVG98') },
+  { name: "TALES 150 Conversation Cards, Sports Debates", asin: 'B0HFLQL14Z', listed: '2026-08-24', sold: 100, price: 30.32, revenue: 3032.0, image: talesPhoto('B0HFLQL14Z') },
+  { name: "TALES 150 Conversation Cards, Music Debates", asin: 'B0HFLKWNC7', listed: '2026-08-24', sold: 100, price: 30.32, revenue: 3032.0, image: talesPhoto('B0HFLKWNC7') },
   { name: "TALES 150 Conversation Cards, Life Story Original", asin: 'B0FBQR3SZF', listed: '2025-06-03', sold: 50, price: 29.99, revenue: 1499.5, image: talesPhoto('B0FBQR3SZF') },
 ];
