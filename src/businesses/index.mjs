@@ -13418,7 +13418,7 @@ export const PROFILES = {
           ['Left after advertising', `${lineUsd(TALES_LIST_ROW.after)} (${TALES_LIST_ROW.afterPct.toFixed(1)}%)`, `${lineUsd(TALES_NOV_ROW.after)} (${TALES_NOV_ROW.afterPct.toFixed(1)}%)`],
         ],
         note:
-          'The Margin breakdown above is drawn at the $39.00 list price. November’s decks sold for $35.92 on average, because the Family Edition and several others were discounted over Black Friday week, so the month’s margin is the right-hand column: 62.5%, not 64.1%. Referral is a share of the price; the fulfilment fee, the cost to make, the tariff and shipping are dollars per deck and do not fall when the price does, so a discount costs more than its percentage. Every month on the chart is computed the same way from its own average price. The $0.61 of advertising on the right is the $27,479 a month modelled over November’s 45,250 decks.',
+          'The Margin breakdown above is drawn at the $39.00 list price. November’s decks sold for $35.92 on average, because the Family Edition and several others were discounted over Black Friday week, so the month’s margin is the right-hand column: 62.5%, not 64.1%. Referral is a share of the price; the fulfilment fee, the cost to make, the tariff and shipping are dollars per deck and do not fall when the price does, so a discount costs more than its percentage. Every month on the chart is computed the same way from its own average price. The $0.62 of advertising on the right is the $27,873 a month modelled over November’s 45,250 decks.',
       },
       {
         type: 'prose',
@@ -13445,7 +13445,7 @@ export const PROFILES = {
         points: [
           'Little of the modelled ad spend, about 3%, sits on their own name; an ad of theirs held the first sponsored slot on “tales family edition game” in the New York read. Most of it sits on generic and gifting searches such as “thanksgiving”, “family card games” and “family game night”. Jungle Scout shows a sponsored rank on “thanksgiving” that the live read did not confirm.',
           'Of the fifteen biggest generic searches their listings rank on, they buy five, and not “family games”, “games for kids” or “exploding kittens”.',
-          'An ad of theirs held a sponsored rank on 230 of the 500 biggest keywords Jungle Scout lists for the deck. The spend is modelled Sponsored Products on those keywords only: Sponsored Brands, Sponsored Display, product targeting, automatic campaigns and smaller keywords are not counted.',
+          'An ad of theirs held a sponsored rank on 230 of the 500 biggest keywords Jungle Scout lists for the deck, and one more, “family games”, is counted from our own repeated live searches (an ad of theirs in 1 of 12). The spend is modelled Sponsored Products on those keywords only: Sponsored Brands, Sponsored Display, product targeting, automatic campaigns and smaller keywords are not counted.',
           'Off Amazon the ad libraries were read: about 670 active US ads on the brand’s Meta page, 19 Google creatives live in November and no paid Google search keywords. Spend there is modelled, not seen, and kept out of the margin.',
         ],
       },
@@ -13456,13 +13456,13 @@ export const PROFILES = {
         rows: TALES_TOP_KEYWORDS,
         visibleRows: 10,
         note:
-          'Jungle Scout, for the deck’s listings: exact-match monthly searches and the best organic position any of them held, among the fifty biggest keywords where one ranks in the top 60 or carries an ad. “Their ads” is the brand’s share of the sponsored results where Jungle Scout’s share of voice was read, weighted by position. Cost per click is Amazon’s own suggested exact bid. Ad spend is modelled. The ads they pay for are listed next.',
+          'Jungle Scout, for the deck’s listings: exact-match monthly searches and the best organic position any of them held, among the fifty biggest keywords where one ranks in the top 60 or carries an ad. “Their ads” is the brand’s share of the sponsored results where Jungle Scout’s share of voice was read, weighted by position. Cost per click is Amazon’s own suggested exact bid. Ad spend is modelled. Where Jungle Scout has no sponsored rank, the row says how often an ad of theirs showed in our own repeated searches. The ads they pay for are listed next.',
       },
       adKeywordsTable(TALES_AD_KEYWORDS, TALES_AD_KEYWORDS_TOTAL, TALES_AD.monthlyUsd.central),
       {
         type: 'prose',
         text:
-          'The Amazon ad line counts Sponsored Products on the 230 keywords where an ad of theirs held a sponsored rank, priced at click rates and costs per click measured on six real ad accounts, none in this category. It cannot see Sponsored Brands, Display, product targeting or automatic campaigns, and the brand reads as a paid-social operation, so the Amazon bill may be larger than the line. A live read in New York found their ad first in the sponsored results on “family card games”, “conversation cards” and “tales family edition game”, and third on “family game night”. An earlier version of this page showed 0.3% of revenue; that method counted too little and is retired.',
+          'The Amazon ad line counts Sponsored Products on the 231 keywords where an ad of theirs held a sponsored rank (230) or showed in our own repeated live searches (“family games”, 1 of 12), priced at click rates and costs per click measured on six real ad accounts, none in this category. It cannot see Sponsored Brands, Display, product targeting or automatic campaigns, and the brand reads as a paid-social operation, so the Amazon bill may be larger than the line. A live read in New York found their ad first in the sponsored results on “family card games”, “conversation cards” and “tales family edition game”, and third on “family game night”. An earlier version of this page showed 0.3% of revenue; that method counted too little and is retired.',
       },
       {
         type: 'prose',
@@ -13475,10 +13475,10 @@ export const PROFILES = {
           {
             label: 'Amazon Sponsored Products',
             value: `≈ ${monthUsd(TALES_AD.monthlyUsd.central)} a month, ${linePct(TALES_AD.ratePct.central)} of revenue — modelled`,
-            counted: 'A sponsored rank on 230 of the 500 biggest keywords for the deck — Jungle Scout; a New York read of 13 searches, 2 December',
+            counted: 'A sponsored rank on 230 of the 500 biggest keywords for the deck — Jungle Scout; a New York read of 13 searches, 2 December; and “family games”, where an ad of theirs showed in 1 of 12 of our own New York reads, 3 December',
             flag: true,
             note:
-              `amazon-adspend-spy: per keyword, searches × the click rate for their sponsored rank × Jungle Scout’s bid × the ratio of billed cost per click to that bid; range ${talesBand(TALES_AD.monthlyUsd)}, the 25th to 75th percentile of the inputs. The click rates and the ratio were measured on six real ad accounts in November, none in this category, so they are borrowed, not this brand’s. It counts Sponsored Products on those keywords only; on the real accounts the keywords Jungle Scout shows carried 9% to 42% of that spend. Cross-check: the central spend implies about 4,500 ad orders, 10% of November’s units.`,
+              `amazon-adspend-spy: per keyword, searches × the click rate for their sponsored rank × Jungle Scout’s bid × the ratio of billed cost per click to that bid; range ${talesBand(TALES_AD.monthlyUsd)}, the 25th to 75th percentile of the inputs. The click rates and the ratio were measured on six real ad accounts in November, none in this category, so they are borrowed, not this brand’s. It counts Sponsored Products on those keywords only; on the real accounts the keywords Jungle Scout shows carried 9% to 42% of that spend. Cross-check: the central spend implies about 4,600 ad orders, 10% of November’s units.`,
           },
           {
             label: 'Meta — Facebook and Instagram ads',

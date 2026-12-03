@@ -2,7 +2,7 @@
  * tales — the Advertising section's tables.
  *
  * 🚨 GENERATED. waithowmuch-research skills/amazon-adspend-spy/scripts/
- * profile-tables.mjs from research/tales/adspend.json (read 2026-12-02).
+ * profile-tables.mjs from research/tales/adspend.json (read 2026-12-03).
  * Re-run that script rather than editing a row.
  */
 
@@ -14,14 +14,14 @@ export const AD_SPEND = {
   "month": "2026-11",
   "strategy": "Category acquisition",
   "monthlyUsd": {
-    "low": 8805,
-    "central": 27479,
-    "high": 43755
+    "low": 8901,
+    "central": 27873,
+    "high": 44503
   },
   "ratePct": {
-    "low": 0.542,
-    "central": 1.691,
-    "high": 2.692
+    "low": 0.548,
+    "central": 1.715,
+    "high": 2.738
   },
   "products": [
     {
@@ -29,16 +29,16 @@ export const AD_SPEND = {
       "label": "TALES 150 conversation-card deck (all editions)",
       "price": 35.9157,
       "monthlyUsd": {
-        "low": 8805,
-        "central": 27479,
-        "high": 43755
+        "low": 8901,
+        "central": 27873,
+        "high": 44503
       },
       "ratePct": {
-        "low": 0.542,
-        "central": 1.691,
-        "high": 2.692
+        "low": 0.548,
+        "central": 1.715,
+        "high": 2.738
       },
-      "perUnit": 0.61
+      "perUnit": 0.62
     }
   ]
 };
@@ -49,7 +49,7 @@ export const AD_SPEND = {
  *  modelled ad spend a month on that keyword. */
 export const TOP_KEYWORDS = [
   ["thanksgiving","947,574","—","1% of ads","$0.48","$3,483"],
-  ["family games","654,002","#55","None","$0.84","$0"],
+  ["family games","654,002","#55","Ad seen in 1 of 12 of our own reads","$0.84","$395"],
   ["crunch labs","535,613","—","Not seen when checked (Jungle Scout: ad #40)","$1.04","$1,337"],
   ["family games for kids and adults","229,787","#92","under 1% of ads","$0.72","$708"],
   ["monopoly","201,869","—","Not seen when checked (Jungle Scout: ad #20)","$0.71","$280"],
@@ -116,6 +116,7 @@ export const AD_KEYWORDS = [
   ["conversation cards","TALES 150 conversation-card deck (all editions)","18,753","34% of ads","$1.46","$552.18"],
   ["group chat card game","TALES 150 conversation-card deck (all editions)","20,416","34% of ads","$1.20","$494.88"],
   ["exploding kittens","TALES 150 conversation-card deck (all editions)","100,679","Not seen when checked (Jungle Scout: ad #47)","$1.71","$412.35"],
+  ["family games","TALES 150 conversation-card deck (all editions)","654,002","Ad seen in 1 of 12 of our own reads","$1.54","$394.63"],
   ["kids games 4-8","TALES 150 conversation-card deck (all editions)","100,516","Not seen when checked (Jungle Scout: ad #37)","$1.51","$364.27"],
   ["trivia","TALES 150 conversation-card deck (all editions)","21,657","25% of ads","$1.88","$355.03"],
   ["adult games for game night","TALES 150 conversation-card deck (all editions)","89,653","Not seen when checked (Jungle Scout: ad #23)","$1.51","$323.84"],
@@ -338,4 +339,4 @@ export const AD_KEYWORDS = [
 ];
 
 /** What AD_KEYWORDS' spend column adds up to — the advertising line, unrounded. */
-export const AD_KEYWORDS_TOTAL = 27478.57;
+export const AD_KEYWORDS_TOTAL = 27873.2;
