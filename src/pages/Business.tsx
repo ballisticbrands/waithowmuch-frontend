@@ -18,6 +18,7 @@ import { EarningsCard } from "@/components/Earnings";
 import { businessBootstrap } from "@/lib/bootstrap";
 import { collectionPath, BRAND_NAME_SAFE } from "@/lib/nav-helpers";
 import { trackBusinessView } from "@/lib/track";
+import { isPrivateBusiness, useNoindex } from "@/components/Private";
 
 /**
  * The title of the section this URL names, or null on the overview.
@@ -75,6 +76,10 @@ export default function Business() {
   useEffect(() => {
     if (b) document.title = `${b.name} — ${BRAND_NAME_SAFE}`;
   }, [b]);
+
+  // A private case study is read by its direct link and kept out of search
+  // (components/Private.tsx); the prerender writes the same tag.
+  useNoindex(isPrivateBusiness(b));
 
   // At /business2/ this is the previous case study, kept beside the new brand
   // page: a second URL for the same profile, so it stays out of the index.

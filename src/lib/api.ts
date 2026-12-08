@@ -90,6 +90,10 @@ export type BusinessCard = {
   subtitle?: string | null;
   /** The month the headline's figures are true of. Dates a home-page card. */
   snapshotMonth?: string | null;
+  /** A private case study: full page by direct link, blurred in listings, off
+   *  the home page and the sitemap (components/Private.tsx). Optional until
+   *  every API the frontend can meet serves it. */
+  isPrivate?: boolean;
   categories: CategoryRef[];
 };
 

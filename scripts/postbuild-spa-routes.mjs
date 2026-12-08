@@ -178,7 +178,7 @@ function crumbs(items) {
   };
 }
 
-function render({ path, title, description, body, bootstrap, share, schema }) {
+function render({ path, title, description, body, bootstrap, share, schema, noindex = false }) {
   let html = shell
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${esc(description)}" />`);
@@ -213,6 +213,8 @@ function render({ path, title, description, body, bootstrap, share, schema }) {
         ]
       : [`<meta name="twitter:card" content="summary" />`]),
     jsonLd(schema),
+    // A private case study (Business.isPrivate): readable by link, out of search.
+    ...(noindex ? ['<meta name="robots" content="noindex" />'] : []),
   ].join('\n    ');
   html = insertIntoHead(html, `  ${head}\n  `);
 
@@ -396,6 +398,16 @@ for (const c of [...COLLECTIONS]) {
   }
 
   const list = businesses.slice(0, 40).map((b) => {
+    /* A private case study is listed by name and headline figures only, with
+       no link: its page is reachable by its direct link alone. */
+    if (b.isPrivate) {
+      const figures = [
+        b.latestMonthlyProfit != null && `${money(b.latestMonthlyProfit, b.currency)} profit/mo`,
+        b.latestMarginPct != null && `${Math.round(Number(b.latestMarginPct))}% margin`,
+        b.latestMonthlyRevenue != null && `${money(b.latestMonthlyRevenue, b.currency)} revenue/mo`,
+      ].filter(Boolean);
+      return `<li>${esc(b.name)} (private case study)${figures.map((f) => ` · ${f}`).join('')}</li>`;
+    }
     const profit = money(b.latestMonthlyProfit, b.currency);
     const margin = b.latestMarginPct != null ? `${Math.round(Number(b.latestMarginPct))}% margin` : null;
     const revenue = b.latestMonthlyRevenue != null ? `${money(b.latestMonthlyRevenue, b.currency)} revenue/mo` : null;
@@ -750,6 +762,7 @@ for (const b of all) {
       ? { route: 'business', slug: b.slug, business: detail, metrics }
       : undefined,
     share,
+    noindex: !!b.isPrivate,
   });
   guard(businessPath(b.slug), html);
   write(businessPath(b.slug), html);
@@ -771,6 +784,7 @@ for (const b of all) {
       body: sectionBody,
       bootstrap: detail ? { route: 'business', slug: b.slug, business: detail, metrics } : undefined,
       share,
+      noindex: !!b.isPrivate,
     });
     /* ⚠️ WARN, not fail. A section is deliberately short — that is the whole
        point of splitting the profile — so the 120-word floor written for a
@@ -1343,7 +1357,8 @@ for (const page of [ESTIMATOR, STORE]) {
    disagree and the first paint does not wait for a fetch. */
 let homeRows = [];
 try {
-  homeRows = (await get('/v1/businesses?limit=40&sort=newest')).businesses ?? [];
+  // Private case studies never appear on the home page (Business.isPrivate).
+  homeRows = ((await get('/v1/businesses?limit=40&sort=newest')).businesses ?? []).filter((b) => !b.isPrivate);
 } catch (err) {
   refuse(`home — API unreachable (${err.message})`);
 }

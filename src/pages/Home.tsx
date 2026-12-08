@@ -6,11 +6,13 @@ import { homeBootstrap } from "@/lib/bootstrap";
 import { collectionPath } from "@/data/collections.mjs";
 import { CaseStudyCard } from "@/components/CaseStudyCard";
 import { RailIcon } from "@/components/RailIcons";
+import { publicOnly } from "@/components/Private";
 
 /** The front door: the case studies as cards, newest first. */
 export default function Home() {
   const boot = homeBootstrap();
-  const [rows, setRows] = useState<BusinessCard[] | null>(boot?.businesses ?? null);
+  // Private case studies never appear here (components/Private.tsx).
+  const [rows, setRows] = useState<BusinessCard[] | null>(boot?.businesses ? publicOnly(boot.businesses) : null);
   const [error, setError] = useState(false);
   useSetCrumbs(() => [{ label: "Home" }], []);
 
@@ -19,7 +21,7 @@ export default function Home() {
     if (boot) return;
     let cancelled = false;
     listBusinesses("sort=newest")
-      .then((r) => !cancelled && setRows(r.businesses))
+      .then((r) => !cancelled && setRows(publicOnly(r.businesses)))
       .catch(() => !cancelled && setError(true));
     return () => { cancelled = true; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

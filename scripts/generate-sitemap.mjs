@@ -10,7 +10,10 @@ const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 
 let businesses = [];
 try {
-  businesses = (await (await fetch(`${API_BASE}/v1/businesses?limit=100`)).json()).businesses ?? [];
+  // Private case studies are readable by link only and carry noindex, so they
+  // stay out of the sitemap (Business.isPrivate).
+  businesses = ((await (await fetch(`${process.env.WHM_API_BASE ?? API_BASE}/v1/businesses?limit=100`)).json()).businesses ?? [])
+    .filter((b) => !b.isPrivate);
 } catch {
   console.warn('sitemap: API unreachable — static routes only');
 }

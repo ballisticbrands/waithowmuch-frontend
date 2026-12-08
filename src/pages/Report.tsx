@@ -11,6 +11,7 @@ import { PlatformIcon } from "@/components/PlatformIcon";
 import { useSetCrumbs } from "@/components/Breadcrumbs";
 import { TABS } from "@/businesses/brand-tabs.mjs";
 import { CaseStudyCard } from "@/components/CaseStudyCard";
+import { Blur, publicOnly } from "@/components/Private";
 import {
   SOURCE, PATH, TITLE, HERO, LANDING, INPUT_ERRORS, BUILDING, POPUP, PLANS, PLAN_NOTE, DEFAULT_PLAN, SENT,
   type ReportPlan,
@@ -161,7 +162,7 @@ function Landing({ initial, error, onAsk }: { initial: string; error: string | n
   const [cases, setCases] = useState<BusinessCard[] | null>(null);
   useEffect(() => {
     let cancelled = false;
-    listBusinesses("sort=newest").then((r) => !cancelled && setCases(r.businesses.slice(0, 3))).catch(() => {});
+    listBusinesses("sort=newest").then((r) => !cancelled && setCases(publicOnly(r.businesses).slice(0, 3))).catch(() => {});
     return () => { cancelled = true; };
   }, []);
   const section = "mx-auto max-w-[64rem] px-1 sm:px-4";
@@ -440,10 +441,7 @@ function Done({ verdict, onAnother }: { verdict: boolean; onAnother: () => void 
 // researched does not have. Figures are fixed placeholders ("8"s) under a
 // blur, so even the page source holds no number that could pass for real.
 
-/** A placeholder figure, blurred and unselectable. */
-function Blur({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <span data-report-blur aria-hidden="true" className={`select-none ${className}`}>{children}</span>;
-}
+// A placeholder figure, blurred and unselectable: `Blur` (components/Private.tsx).
 
 /** A deterministic wobbly series from the store's name, so the chart's shape
  *  is stable per store but says nothing about it. */

@@ -5,6 +5,7 @@ import { money, percent, monthLabel, ageLabel } from "@/lib/format";
 import { FIXED_COSTS_SHORT, startingCostFigure } from "@/lib/starting-cost";
 import { Provenance } from "./Provenance";
 import { InfoTip } from "./InfoTip";
+import { Blur, PrivateBadge, isPrivateBusiness } from "./Private";
 
 /** What "To start" means, behind the ⓘ on the column heading. */
 const TO_START_INFO = [
@@ -35,7 +36,63 @@ export function IdeaRowHead() {
   );
 }
 
+/**
+ * A private case study's row: the name, its niches and the headline figures
+ * (profit, margin, revenue) in the clear; the headline copy, logo, "to launch"
+ * figure and age blurred; and no link — the page is reachable by its direct
+ * link only (components/Private.tsx). Placeholders sit under the blur, never
+ * the real values.
+ */
+function PrivateIdeaRow({ business: b }: { business: BusinessCard }) {
+  return (
+    <div data-row data-private-row aria-label={`${b.name}, a private case study`}>
+      <Blur><div data-row-logo data-fallback>W</div></Blur>
+
+      <div style={{ minWidth: 0 }}>
+        <div data-row-name>{b.name}</div>
+        <div data-row-subtitle><Blur>How this brand makes its money, in one line of researched copy</Blur></div>
+        <div data-row-provenance>
+          <PrivateBadge />
+          {b.latestPeriod && <span data-row-asof>as of {monthLabel(b.latestPeriod)}</span>}
+        </div>
+        {b.categories.length > 0 && (
+          <div data-row-tags>
+            {b.categories.slice(0, 3).map((c) => <span data-tag key={c.slug}>{c.name}</span>)}
+          </div>
+        )}
+      </div>
+
+      <div data-row-stats>
+        <dl data-row-stat>
+          <dt>Profit / mo</dt>
+          <dd data-figure>{money(b.latestMonthlyProfit, b.currency)}</dd>
+        </dl>
+        <dl data-row-stat>
+          <dt>Margin</dt>
+          <dd data-figure>{percent(b.latestMarginPct)}</dd>
+          {b.latestMonthlyRevenue != null && (
+            <dd data-row-sub data-figure>{money(b.latestMonthlyRevenue, b.currency)} revenue</dd>
+          )}
+        </dl>
+        <dl data-row-stat>
+          <dt>To launch your own</dt>
+          <dd data-figure><Blur>$8,888</Blur></dd>
+        </dl>
+        <dl data-row-stat>
+          <dt>Age</dt>
+          <dd data-figure><Blur>8 years</Blur></dd>
+        </dl>
+      </div>
+    </div>
+  );
+}
+
 export function IdeaRow({ business: b }: { business: BusinessCard }) {
+  if (isPrivateBusiness(b)) return <PrivateIdeaRow business={b} />;
+  return <PublicIdeaRow business={b} />;
+}
+
+function PublicIdeaRow({ business: b }: { business: BusinessCard }) {
   const navigate = useNavigate();
   const toStart = startingCostFigure(b);
   /* 🚨 Not a <Link>: the whole row already is one, and an <a> inside an <a> is

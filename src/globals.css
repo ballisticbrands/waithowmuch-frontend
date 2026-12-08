@@ -678,6 +678,18 @@ img[data-row-logo] {
 }
 [data-row-asof] { font-size: 0.75rem; color: var(--muted-foreground); }
 
+/* ─── Private case studies (components/Private.tsx) ───────────────────
+   A blurred row is not a link, so it does not light up on hover. The blur
+   itself is the /report/ page's [data-report-blur]. */
+[data-row][data-private-row] { cursor: default; }
+[data-row][data-private-row]:hover { background: transparent; }
+[data-private-badge] {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  font-size: 0.6875rem; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 999px;
+  background: var(--accent-tint); color: var(--accent); border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
 /* ─── Provenance badge ────────────────────────────────────────────────
    Previously styled nowhere, because it only ever rendered inside the
    grid-card layout that fell out of use. It carries the distinction between

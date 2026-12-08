@@ -24,6 +24,7 @@ import { collectionPath, BRAND_NAME_SAFE } from "@/lib/nav-helpers";
 import { trackBusinessView } from "@/lib/track";
 import { startingCostFigure, startingCostRange, FIXED_COSTS_NOTE } from "@/lib/starting-cost";
 import { ageLabel, compact, dayLabel, exactMoney, money, monthLabel, percent, price } from "@/lib/format";
+import { Blur, PrivateBadge, isPrivateBusiness, useNoindex } from "@/components/Private";
 
 /**
  * /business/:slug — the brand page, drawn as a research dashboard: an
@@ -466,6 +467,10 @@ function Business2() {
   useEffect(() => {
     if (b) document.title = `${b.name} — ${BRAND_NAME_SAFE}`;
   }, [b]);
+
+  // A private case study is read by its direct link and kept out of search
+  // (components/Private.tsx); the prerender writes the same tag.
+  useNoindex(isPrivateBusiness(b));
 
   // The profile view event — the same one `Business.tsx` fires, which this page
   // never did, so GA4 `view_business`, Meta `ViewContent` and Reddit
@@ -3571,7 +3576,32 @@ function SimilarCarousel({ rows, onMore }: { rows: BusinessCard[] | null; onMore
       right={<ScrollArrows target={ref} />}
     >
       <div ref={ref} className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
-        {rows.map((r) => (
+        {rows.map((r) => isPrivateBusiness(r) ? (
+          /* A private case study: niche and headline figures in the clear,
+             the rest blurred, and no link (components/Private.tsx). */
+          <div
+            key={r.slug}
+            data-private-card
+            className="w-[220px] shrink-0 snap-start rounded-xl border border-[color:var(--border)] bg-white p-3.5 text-[color:var(--foreground)]"
+          >
+            <div className="flex items-center gap-2.5">
+              <Blur><span className="block h-9 w-9 rounded-lg bg-[var(--accent-tint)]" /></Blur>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold">{r.name}</span>
+                <span className="block truncate text-xs text-[color:var(--muted-foreground)]">
+                  {r.categories.find((c) => c.kind === "NICHE")?.name ?? ""}
+                </span>
+              </span>
+            </div>
+            <div className="mt-3 text-xs text-[color:var(--muted-foreground)]">Monthly revenue</div>
+            <div className="text-lg font-bold tracking-tight">{money(r.latestMonthlyRevenue, r.currency)}</div>
+            <div className="mt-1 flex justify-between text-xs text-[color:var(--muted-foreground)]">
+              <span>{r.latestMarginPct ? `${Math.round(Number(r.latestMarginPct))}% margin` : "Margin —"}</span>
+              <span>Start <Blur>$8,888</Blur></span>
+            </div>
+            <div className="mt-2"><PrivateBadge /></div>
+          </div>
+        ) : (
           <Link
             key={r.slug}
             to={`/business/${r.slug}/`}
@@ -3617,7 +3647,32 @@ function Similar({ rows }: { rows: BusinessCard[] | null }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
+            {rows.map((r) => isPrivateBusiness(r) ? (
+              /* A private case study: name, niche and headline figures in the
+                 clear, the rest blurred, and no link (components/Private.tsx). */
+              <tr key={r.slug} data-private-row>
+                <td className="border-b border-[color:var(--border)] px-2 py-3">
+                  <span className="flex items-center gap-3">
+                    <Blur><span className="block h-9 w-9 rounded-lg bg-[var(--accent-tint)]" /></Blur>
+                    <span>
+                      <span className="block font-semibold">{r.name}</span>
+                      <span className="block text-xs"><PrivateBadge /></span>
+                    </span>
+                  </span>
+                </td>
+                <td className="border-b border-[color:var(--border)] px-2 py-3">
+                  <div className="flex flex-wrap gap-1">
+                    {r.categories.filter((c) => c.kind === "NICHE").slice(0, 2).map((c) => (
+                      <span key={c.slug} className="rounded-md border border-[color:var(--border)] px-2 py-0.5 text-xs">{c.name}</span>
+                    ))}
+                  </div>
+                </td>
+                <td className="border-b border-[color:var(--border)] px-2 py-3 text-right font-semibold tabular-nums">{money(r.latestMonthlyRevenue, r.currency)}</td>
+                <td className="border-b border-[color:var(--border)] px-2 py-3 text-right tabular-nums">{money(r.latestMonthlyProfit, r.currency)}</td>
+                <td className="border-b border-[color:var(--border)] px-2 py-3 text-right tabular-nums">{r.latestMarginPct ? `${Math.round(Number(r.latestMarginPct))}%` : "—"}</td>
+                <td className="border-b border-[color:var(--border)] px-2 py-3 text-right tabular-nums"><Blur>$8,888</Blur></td>
+              </tr>
+            ) : (
               <tr key={r.slug} className="hover:bg-[var(--surface)]">
                 <td className="border-b border-[color:var(--border)] px-2 py-3">
                   <Link to={`/business/${r.slug}/`} className="flex items-center gap-3 text-[color:var(--foreground)] no-underline">
