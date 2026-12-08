@@ -76,6 +76,8 @@ import { TOP_KEYWORDS as WL_TOP_KEYWORDS, AD_KEYWORDS as WL_AD_KEYWORDS, AD_KEYW
 import { TOP_KEYWORDS as SB_TOP_KEYWORDS, AD_KEYWORDS as SB_AD_KEYWORDS, AD_KEYWORDS_TOTAL as SB_AD_KEYWORDS_TOTAL, AD_SPEND as SB_AD } from './songbird-specialties.adspend.mjs';
 import { TOP_KEYWORDS as TALES_TOP_KEYWORDS, AD_KEYWORDS as TALES_AD_KEYWORDS, AD_KEYWORDS_TOTAL as TALES_AD_KEYWORDS_TOTAL, AD_SPEND as TALES_AD } from './tales.adspend.mjs';
 import { TALES_BREAKDOWN, talesPhoto } from './tales.breakdown.mjs';
+import { TOP_KEYWORDS as KALA_TOP_KEYWORDS, AD_KEYWORDS as KALA_AD_KEYWORDS, AD_KEYWORDS_TOTAL as KALA_AD_KEYWORDS_TOTAL, AD_SPEND as KALA_AD } from './kala.adspend.mjs';
+import { KALA_BREAKDOWN, kalaPhoto } from './kala.breakdown.mjs';
 import { linePct, lineUsd, monthUsd } from '../lib/pct.mjs';
 import { HORL_PROFILE } from './horl.entry.mjs';
 
@@ -252,6 +254,34 @@ const talesAt = (price) => {
 };
 const TALES_LIST_ROW = talesAt(TALES_COST.price);
 const TALES_NOV_ROW = talesAt(TALES_NOV_PRICE);
+
+/* Kala / Swedish Dream: the Sea Salt 3-pack (B00B6A22QS) at its $24.90 buy-box price
+   (read 2026-12-08): pnl.json atHeroPrice, the same per-unit lines the backend seed's
+   series is built from (seed-kala.ts, generated). make = 3 bars at $0.75, the average
+   of four Alibaba LISTINGS (not quotes) + a $0.40 carton ASSUMED; tariff ASSUMED;
+   advertising is KALA_AD, never typed. */
+const KALA_COST = {
+  price: 24.9,
+  make: 2.65, makePct: 10.643,
+  tariff: 0.53, tariffPct: 2.129,
+  freight: 0.31, freightPct: 1.243, // 0.000623 cbm × $496.67 ($0.3096)
+  fba: 5.06, fbaPct: 20.321,
+  referral: 3.735,
+  landed: 3.49, // make + tariff + freight ($3.4896)
+};
+const kalaBand = (m) => `${monthUsd(m.low)}–${monthUsd(m.high)} a month`;
+const KALA_AD_PER_SALE = +((KALA_COST.price * KALA_AD.ratePct.central) / 100).toFixed(2);
+/* The same 3-pack at November 2026's average price paid on the hero, $22.42
+   (keepa/by-asin-month.json): referral is 15% of the price, the rest are dollars a pack. */
+const KALA_NOV_PRICE = 22.42;
+const kalaAt = (price) => {
+  const referral = price * 0.15;
+  const before = price - referral - KALA_COST.fba - KALA_COST.make - KALA_COST.tariff - 0.3096;
+  const ads = (price * KALA_AD.ratePct.central) / 100;
+  return { price, referral, before, beforePct: (before / price) * 100, ads, after: before - ads, afterPct: ((before - ads) / price) * 100 };
+};
+const KALA_LIST_ROW = kalaAt(KALA_COST.price);
+const KALA_NOV_ROW = kalaAt(KALA_NOV_PRICE);
 
 /* Doctor Jupiter's listing photos, by ASIN, from our bucket (products/doctor-jupiter/).
    Values are the content hashes the upload printed; keyed by ASIN so no row types
@@ -13618,6 +13648,422 @@ export const PROFILES = {
       },
       { type: 'validation-strategy' },
       { type: 'validation-launch', landedHref: '/business/tales/margin/#landed-cost' },
+    ],
+  },
+  'kala': {
+    monthlyPerformance: 'ttm-average',
+    /* 🔒 PRIVATE case study (Business.isPrivate on the row, set by seed-kala.ts):
+       researched on request for one reader. Full page by direct link; blurred in
+       the listings, off the home page and the sitemap, noindex.
+       🚨 No headline copy here. The title, subtitle and snapshot month live on the
+       Business row (backend prisma/seed-kala-headline.ts, from waithowmuch-research
+       research/kala/headline.json, awaiting the owner's review). The image is the
+       Sea Salt 3-pack, B00B6A22QS, the hero listing.
+       🚨 No valuation section, on purpose: nobody owns this Amazon business. Kala Corp
+       sells wholesale and is not the seller of record; a dozen resellers hold the buy
+       box. A multiple of the modelled profit would price something nobody can sell.
+       🚨 No "Test it first" test is published: the variant searches ("sea salt …") have
+       too few measured searches to deliver the test's clicks without Jungle Scout
+       volumes (403 on 2026-12-08). The section renders its own note. */
+    headline: {
+      image: {
+        src: kalaPhoto('B00B6A22QS'),
+        alt: 'Three bars of Swedish Dream Sea Salt soap, each in a white paper wrap with a blue sailing-ship label',
+      },
+    },
+
+    facts: [
+      { label: 'SKUs', value: '228', note: 'Kala, Swedish Dream and Kalastyle listings on Amazon US; 82 priced, 21 with a sold badge. Many are packs that resellers made up', info: 'skus' },
+      {
+        label: 'Category',
+        value: 'Beauty & Personal Care › Skin Care › Body › Cleansers › Soaps',
+        note: 'The hero listing’s breadcrumb',
+        info: 'category',
+        wide: true,
+      },
+      { label: 'Product reviews', value: '1,349', note: 'On the Sea Salt 3-pack; about 5,200 across the 20 biggest listings', info: 'reviews' },
+      { label: 'Product rating', value: '4.7★', note: 'Sea Salt 3-pack; 4.6★ weighted across the 20 biggest listings', info: 'rating' },
+      { label: 'Seller feedback', value: 'Resellers', note: 'No seller of its own. The hero’s buy box: Kaizen8 82%, VerSure 13% (99% and 100% feedback)', info: 'sellerFeedback' },
+      { label: 'Sourcing', value: 'Own manufacturing', note: 'Made in Cranston, Rhode Island, by Kala Corp, per its site and local press', info: 'sourcing', text: true, learnMore: '/business-attributes/' },
+      { label: 'Catalogue', value: 'Flagship + complementary', note: 'One sea salt bar is over half of the month; hand cream, other scents and lines fill the rest — an inference', info: 'catalogue', text: true, learnMore: '/business-attributes/' },
+      { label: 'Differentiation', value: 'Level 1', note: 'A commodity: a scented bar of soap in a branded wrap. The brand and its Scandinavian look are the difference, not the object — an inference', info: 'differentiation', text: true, learnMore: '/business-attributes/' },
+      { label: 'Channels', value: 'Wholesale, own store; Amazon through resellers', info: 'channels' },
+    ],
+
+    selling: {
+      'amazon-domestic': {
+        status: 'yes',
+        note: 'The only channel with a number behind it, and not Kala’s own: independent resellers buy the soap wholesale and sell it on Amazon US. Kala Corp holds no offer.',
+      },
+      'amazon-international': {
+        status: 'unchecked',
+        note: 'There is no Kala seller account to look up abroad; no foreign listing was measured.',
+      },
+      'own-store': {
+        status: 'yes',
+        note: 'kalastyle.com, a Shopify store with a wholesale page. Its sales were not sized; organic Google brings it about 1,100 visits a month by a third-party estimate.',
+      },
+      'wholesale-out': {
+        status: 'yes',
+        note: 'Their main business by their own account: shops across the country, independent sales reps and national retailers such as Anthropologie. The Amazon resellers are wholesale buyers too.',
+      },
+      manufacturer: {
+        status: 'yes',
+        note: 'They make the soap themselves, in a 30,000 sq ft building in Cranston, Rhode Island (local press, 2021); the about page says they make in-house.',
+      },
+      fba: {
+        status: 'yes',
+        note: 'The buy box on the badged listings is held by resellers shipping through Amazon’s warehouses: the margin charges Amazon’s pick-and-pack fee.',
+      },
+      'vendor-1p': { status: 'no', note: 'Amazon Retail holds none of the buy box on the badged listings.' },
+      'brand-registry': {
+        status: 'unchecked',
+        note: 'Not read. The listing’s brand-store link points at Kala Brand Music Co, the ukulele maker that shares the name, so the Amazon brand page is not theirs.',
+      },
+      // 'tiktok-shop' left unchecked: Kalodata had no credit on 2026-12-08.
+    },
+
+    intro:
+      'Swedish Dream is a line of sea salt, seaweed and sea aster soaps and hand creams made by Kala Corp, a family soap maker in Cranston, Rhode Island. Kala sells it wholesale; on Amazon it is sold by resellers, and one sea salt three-pack carries more than half of it.',
+
+    blocks: [
+      { type: 'heading', text: 'A Rhode Island soap bar, sold on Amazon by other people' },
+      {
+        type: 'prose',
+        text:
+          'The product is a bar of soap: 4.3 oz of sea salt soap in a white paper wrap with a blue sailing ship, sold in threes. Kala Corp started as an importer of European heritage soaps and moved to making its own in the early 2000s; the about page puts the family business at almost forty years and in its second generation. Swedish Dream is its best-known line, beside Halló Iceland, Nordic Wellness, Wood Aromatics and an eggwhite facial soap.',
+      },
+      {
+        type: 'prose',
+        text:
+          '🚨 This is a commodity, not a design. A scented bar of soap is something hundreds of factories make, and the difference here is the brand, the look and thirty years of shelf space in gift shops, not the object. And Kala does not sell on Amazon itself: wholesale buyers such as Kaizen8, VerSure, Hour Loop and SCS Direct hold the buy box, and some of them list their own packs of twelve. The figures below are what Kala’s products sell for on Amazon, and what a seller who had the same soap made would keep. They are not Kala’s income.',
+      },
+      {
+        type: 'images',
+        items: [
+          { src: kalaPhoto('B00B6A22QS'), alt: 'The Sea Salt 3-pack' },
+          { src: kalaPhoto('B00OSIVZEK'), alt: 'The mixed 3-pack: sea salt, seaweed and sea aster' },
+          { src: kalaPhoto('B013PN0WCY'), alt: 'Two tubes of Sea Salt hand cream' },
+        ],
+        caption: 'Three of the listings, as Amazon shows them.',
+      },
+
+      { type: 'section', id: 'timeline', title: 'Timeline', group: 'Overview' },
+      {
+        type: 'lede',
+        text: 'More than a decade on Amazon, and a business that has barely moved: a quiet year, then a Christmas three times the size of a normal month.',
+      },
+      {
+        type: 'timeline',
+        items: [
+          { when: '9 Apr 2011', tag: 'Amazon', what: 'The first catalogue listing Keepa tracks', detail: 'The Kalastyle Eggwhite Facial Soap, a single bar.' },
+          { when: '30 Apr 2013', tag: 'Brand', what: 'KALASTYLE is filed as a trademark', detail: 'By Kala Corp., for online retail store services. Its registration status was not confirmed.' },
+          { when: '2 Sep 2013', tag: 'Amazon', what: 'The Sea Salt 3-pack appears', detail: 'B00B6A22QS, the listing that is the hero today, first tracked by Keepa.' },
+          { when: '14 Feb 2014', tag: 'Brand', what: 'Swedish Dream is filed for bar soap', detail: 'By Kala Corp.' },
+          { when: '4 Jan 2021', tag: 'Web', what: 'Local press tells the family story', detail: 'Hey Rhody: founded by two former Hasbro employees, now run by their daughter; made in Cranston.' },
+          { when: '31 Dec 2023', tag: 'Amazon', what: '5,750 sold in December', detail: 'The first Christmas in the series, more than twice a normal month.' },
+          { when: '31 Dec 2024', tag: 'Amazon', what: '6,900 sold in December', detail: 'The biggest month in the series.' },
+          { when: '31 Dec 2025', tag: 'Amazon', what: '6,750 sold in December', detail: 'The third Christmas peak, about the size of the second.' },
+          { when: '30 Nov 2026', tag: 'Amazon', what: '3,600 sold in November', detail: 'Up from about 2,300 in October, on Black Friday.' },
+        ],
+      },
+
+      { type: 'section', id: 'revenue', title: 'Revenue', group: 'What it earns' },
+      {
+        type: 'prose',
+        text:
+          'Three years of the same shape: about 2,000 to 2,700 units in most months, then a Christmas month two and a half to three times that size. There is no growth in the series and no decline. About 49% of the trailing year’s revenue would be kept by a seller who had the soap made in China, after Amazon’s two fees, the cost to make it, an assumed tariff and shipping; the advertising on these listings is so small it barely moves the figure.',
+      },
+      {
+        type: 'prose',
+        text:
+          'The series is a floor twice over. Each point is Amazon’s own “bought in past month” badge on each listing at a month end, which Amazon rounds down, priced at that listing’s average buy-box price in that month. And the brand sits under several names: Kala, Swedish Dream, Kalastyle, and packs that resellers listed under their own brand. The catalogue here is every listing with the brand in its brand, maker or title, so a pack listed under another name with neither in its title is missed.',
+      },
+      { type: 'chart' },
+      {
+        type: 'marketplaces',
+        title: 'Which Amazon marketplaces it sells in',
+        intro: 'Everything measured is Amazon US.',
+        items: [
+          { label: 'Amazon United States', short: 'US', share: 100 },
+        ],
+        note: 'Shares of the latest month’s Amazon revenue. Kala has no seller account of its own, so no other marketplace could be checked by seller.',
+      },
+      {
+        type: 'breakdown',
+        intro: 'The Sea Salt 3-pack is over half of the month; a reseller’s 12-pack of the same bar is the second listing.',
+        items: KALA_BREAKDOWN,
+        note:
+          '“Sold / mo” is Amazon’s own badge at the month end, a band, hence n+. Revenue is that band times each listing’s average buy-box price in November, so every row is a floor. Listings without a badge count as zero. Every row is sold by resellers, not by Kala.',
+      },
+      {
+        type: 'callout',
+        text:
+          'Revenue is a floor and profit is a ceiling. The revenue is what Amazon shoppers paid resellers for Kala’s soap. The profit is what a seller would keep if they had the same bar made in China, priced on four Alibaba listings, not quotes; it is not Kala’s income, which is a wholesale price nobody has published, and not the resellers’, who buy from Kala at a price nobody has published either.',
+      },
+
+      { type: 'section', id: 'how-it-sells', title: 'How it sells', group: 'What it earns', asOf: true },
+      {
+        type: 'lede',
+        text: 'Kala sells to shops; Amazon is one of the places its customers resell it.',
+      },
+      {
+        type: 'prose',
+        text:
+          'Kala Corp makes the soap and sells it wholesale, through independent sales reps, to gift shops across the country and national retailers such as Anthropologie, and from its own Shopify store. On Amazon there is no Kala offer at all. Forty-two different sellers have offered the Sea Salt 3-pack over its life and four were live this week; the buy box rotates between them, with Kaizen8 of New Jersey holding about four days in five. Some resellers build their own packs, a twelve-bar box among them, and list them under their own brand names.',
+      },
+      { type: 'selling' },
+
+      { type: 'section', id: 'margin', title: 'Margin breakdown', group: 'What it earns', asOf: true },
+      {
+        type: 'lede',
+        text:
+          'Of a $24.90 three-pack, about half would be left after Amazon’s two fees, the cost to make it, a tariff and shipping, if it were made in China, which it is not; the fulfilment fee alone is twice the cost of the soap.',
+      },
+      {
+        type: 'prose',
+        text:
+          'There is one product to cost, because bar soap is 87% of the month and every pack is the same kind of bar from the same kind of factory. The breakdown prices the Sea Salt 3-pack, the hero, at its buy-box price. Kala makes its soap in Rhode Island, so this is the margin of a copy: three 100 g-class bars from Alibaba listings and a carton, shipped from China. Amazon’s fees are read for the hero listing.',
+      },
+      {
+        type: 'table',
+        id: 'cogs-breakdown',
+        caption: 'COGS — what one bar of soap costs to make',
+        attribution: 'alibaba',
+        columns: ['Supplier', 'Track record', 'Buyer rating', 'Sold on Alibaba', 'MOQ', 'Unit price', 'Lead time'],
+        rows: [
+          ['Guangzhou Fantesy Biotechnology — private-label handmade soap with shea butter', '—', '—', '—', '1,000 pieces', '$0.80–1.30', ''],
+          ['Unnamed supplier — Dead Sea mud and salt bar, 100 g', '—', '—', '—', '300 pieces', '$0.98–1.98', ''],
+          ['Unnamed supplier — turmeric lemon bar, private label', '—', '—', '—', '5 pieces', '$0.65–0.85', ''],
+          ['Unnamed supplier — mango face bar', '—', '—', '—', '2 pieces', '$0.57–0.59', ''],
+          ['Average lowest price — the cost to make one bar used below', '', '', '', '', '$0.75', ''],
+        ],
+        note:
+          'Four Alibaba listings, read on their public pages and one search snippet; NOT quotes to anyone, and the pages show no supplier record, so the track-record columns are blank. Each listing at its top tier (the brand sells roughly 90,000 bars a year on Amazon), averaged: (0.98 + 0.65 + 0.57 + 0.80) / 4 = $0.75 a bar. They are 100 g-class bars, not Kala’s 122 g formula, and no wrap is included. A three-pack is three bars plus a printed carton, $0.40, which is our placeholder, nobody quoted: $2.65. An Accio request for a real quote is filed.',
+      },
+      {
+        type: 'table',
+        id: 'shipping-breakdown',
+        caption: 'Shipping — what it costs to move one three-pack',
+        attribution: 'freightos',
+        noteColumns: [2],
+        columns: ['Input', 'Figure', 'Where it comes from'],
+        rows: [
+          ['Carton', '21.6 × 7.4 × 3.9 cm, 0.35 kg', 'Keepa’s package for B00B6A22QS, the Sea Salt 3-pack; the 12-pack and the hand creams ship in other sizes'],
+          ['Volume', '0.00062 cbm', 'The carton, in cubic metres'],
+          ['Rate', '$497 / cbm', 'Less-than-container-load, China → US West Coast, door to door'],
+          ['Shipping, per unit', '$0.31', '0.00062 cbm × $497'],
+        ],
+        note:
+          'The rate is the low end of Freightos’ door-to-door band, customs clearance and delivery included and duty excluded. Kala ships from Rhode Island, not China; this prices the copy.',
+      },
+      {
+        type: 'table',
+        id: 'landed-cost',
+        caption: 'Landed cost — production, duty and shipping, per three-pack',
+        noteColumns: [2],
+        columns: ['Line', 'Per unit', 'From'],
+        rows: [
+          ['Production', lineUsd(KALA_COST.make), 'Three bars at the listings’ average plus an assumed carton — COGS table above'],
+          ['Tariff', lineUsd(KALA_COST.tariff), '20% of the cost to make, assuming China origin — the tariff line below'],
+          ['Shipping', lineUsd(KALA_COST.freight), 'The hero’s carton at $497/cbm — shipping table above'],
+          ['Landed cost', `$${KALA_COST.landed.toFixed(2)}`, 'What one three-pack costs to reach Amazon’s door, before it sells'],
+        ],
+        note: 'The first three cost lines of the breakdown below, added up: $3.49 is 14.0% of the $24.90 price. It does not include Amazon’s fees.',
+      },
+      {
+        type: 'margin',
+        basis: { label: 'Buy-box price', value: KALA_COST.price },
+        lines: [
+          {
+            label: 'Cost of goods',
+            key: 'cogs',
+            pct: -KALA_COST.makePct,
+            amount: KALA_COST.make,
+            detail:
+              'Three bars at $0.75, the average of four Alibaba listings’ lowest prices (not quotes), plus a $0.40 carton that is our placeholder. Kala’s own cost, in Rhode Island, is not known and is likely higher.',
+            links: [
+              { label: 'See landed cost above', href: '#landed-cost' },
+              { label: 'See COGS breakdown above', href: '#cogs-breakdown' },
+            ],
+          },
+          {
+            label: 'Tariff',
+            pct: -KALA_COST.tariffPct,
+            amount: KALA_COST.tariff,
+            detail: 'Assumed: 20% of the cost to make, the rate this site uses for goods made in China. Kala’s own soap, made in the USA, pays none.',
+            links: [
+              { label: 'See COGS breakdown above', href: '#cogs-breakdown' },
+              { label: 'See landed cost above', href: '#landed-cost' },
+            ],
+          },
+          {
+            label: 'Shipping',
+            pct: -KALA_COST.freightPct,
+            amount: KALA_COST.freight,
+            detail: 'The hero’s own carton at a read sea-freight rate from China, door to door, on the same assumed origin as the tariff.',
+            links: [
+              { label: 'See shipping breakdown above', href: '#shipping-breakdown' },
+              { label: 'See landed cost above', href: '#landed-cost' },
+            ],
+          },
+          {
+            label: 'Amazon referral fee',
+            pct: -15,
+            amount: KALA_COST.referral,
+            detail: 'Amazon’s published Beauty & Personal Care rate: 15% above a $10 price, 8% at $10 or less (the single bars). 15% in Keepa for the hero listing.',
+            links: [{ label: 'Amazon’s referral fees by category', href: 'https://sell.amazon.com/pricing' }],
+          },
+          {
+            /* Keepa product record for B00B6A22QS, read 2026-12-08: package
+               216 × 74 × 39 mm, 350 g; fbaFees.pickAndPackFee 506 cents. */
+            label: 'FBA fulfilment',
+            pct: -KALA_COST.fbaPct,
+            amount: KALA_COST.fba,
+            emphasis: true,
+            detail:
+              'Size tier: Large Standard. The best seller’s box, the Sea Salt 3-pack B00B6A22QS, is 8.5 × 2.9 × 1.5 in and 12.3 oz — the 1.5 in is over Small Standard’s 0.75 in limit — and Amazon charges $5.06 to pick and pack it. The single bars ship as Small Standard at $3.51.',
+            links: [{ label: 'All of Amazon’s size tiers, explained', href: 'https://sellercentral.amazon.com/help/hub/reference/external/GG5KW835AHDJCH8W?locale=en-US' }],
+          },
+          {
+            label: 'Advertising',
+            pct: -KALA_AD.ratePct.central,
+            amount: KALA_AD_PER_SALE,
+            detail: `Modelled, and tiny: about ${monthUsd(KALA_AD.monthlyUsd.central)} a month, ${linePct(KALA_AD.ratePct.central)} of November’s revenue (range ${kalaBand(KALA_AD.monthlyUsd)}). In our own repeated searches an ad for these listings showed only on the brand’s own name, never on a generic soap search; the searches for the name are assumed, because no source we could reach measured them.`,
+            links: [
+              { label: 'See the ad spend behind this line', href: '/business/kala/advertising/#ad-spend' },
+              { label: 'If you want to go in depth, go to the Advertising section', href: '/business/kala/advertising/' },
+            ],
+          },
+        ],
+        note:
+          'Drawn at the $24.90 buy-box price of the Sea Salt 3-pack; the table below puts it beside November’s $22.42 average. Cost basis: the cost to make is four Alibaba listings, not quotes, for a bar made in China; the tariff assumes China origin; advertising is modelled. Returns, storage, payroll and overhead are not deducted, and the badge floor understates revenue, so this is a ceiling on profit.',
+      },
+      {
+        type: 'table',
+        id: 'margin-by-price',
+        caption: 'One three-pack, at the buy-box price and at what was paid in November',
+        columns: ['Per three-pack', 'At the $24.90 buy-box price', `At $${KALA_NOV_PRICE.toFixed(2)}, November’s average paid`],
+        rows: [
+          ['Price paid', lineUsd(KALA_LIST_ROW.price), lineUsd(KALA_NOV_ROW.price)],
+          ['Amazon referral fee, 15% of the price', lineUsd(KALA_LIST_ROW.referral), lineUsd(KALA_NOV_ROW.referral)],
+          ['FBA fulfilment', lineUsd(KALA_COST.fba), lineUsd(KALA_COST.fba)],
+          ['Cost to make, tariff and shipping', lineUsd(KALA_COST.make + KALA_COST.tariff + 0.3096), lineUsd(KALA_COST.make + KALA_COST.tariff + 0.3096)],
+          ['Left before advertising', `${lineUsd(KALA_LIST_ROW.before)} (${KALA_LIST_ROW.beforePct.toFixed(1)}%)`, `${lineUsd(KALA_NOV_ROW.before)} (${KALA_NOV_ROW.beforePct.toFixed(1)}%)`],
+          [`Advertising, ${linePct(KALA_AD.ratePct.central)} of revenue`, lineUsd(KALA_LIST_ROW.ads), lineUsd(KALA_NOV_ROW.ads)],
+          ['Left after advertising', `${lineUsd(KALA_LIST_ROW.after)} (${KALA_LIST_ROW.afterPct.toFixed(1)}%)`, `${lineUsd(KALA_NOV_ROW.after)} (${KALA_NOV_ROW.afterPct.toFixed(1)}%)`],
+        ],
+        note:
+          'Referral is a share of the price; the fulfilment fee, the cost to make, the tariff and shipping are dollars per pack and do not fall when the price does, so a discount costs more than its percentage. Every month on the chart is computed the same way, listing by listing, from its own average price; the whole catalogue’s month sits a little below this pack, because the hand creams carry costs that are assumed and the single bars a fee that is large against a $7 to $10 price.',
+      },
+      {
+        type: 'prose',
+        text:
+          'The fees are the shape of this business. Amazon’s referral and pick-and-pack fees take $8.80 of a $24.90 pack, more than three times what the soap would cost to make in China. A bar of soap is cheap to make and expensive to ship one at a time, which is why it sells in threes.',
+      },
+      {
+        type: 'callout',
+        text:
+          'Two lines could move this margin. The cost to make rests on listings for a smaller, simpler bar: at double the price, $1.50 a bar, the three-pack would keep about 40% before ads instead of 51%. And the whole model prices a copy; Kala’s own soap is made in Rhode Island at a cost nobody has published, and the resellers who actually sell it pay Kala’s wholesale price, not a factory’s.',
+      },
+
+      { type: 'section', id: 'advertising', title: 'Advertising', group: 'Where demand comes from', asOf: true },
+      {
+        type: 'strategy',
+        label: KALA_AD.strategy,
+        points: [
+          'In four repeated searches from New York, an ad for one of these listings showed every time on “swedish dream” (sponsored slot 2) and “swedish dream soap” (slot 11), and never on the ten generic searches read, from “sea salt soap” to “bar soap” and “hand cream”.',
+          'They do not need to buy the generic searches they care about: the Sea Salt 3-pack is the first organic result for “sea salt soap”, “sea salt soap bar”, “seaweed soap” and “swedish soap”.',
+          'Whoever pays for those ads is a reseller, not Kala: an ad on Amazon needs the featured offer, and Kala has no offer.',
+          'The spend is modelled Sponsored Products on the two brand searches, at assumed search volumes; Sponsored Brands, Display and product targeting are not counted.',
+        ],
+      },
+      {
+        type: 'table',
+        caption: 'Top keywords',
+        columns: ['Keyword', 'Searches a month', 'Organic rank', 'Their ads', 'Cost per click', 'Ad spend a month'],
+        rows: KALA_TOP_KEYWORDS,
+        visibleRows: 10,
+        note:
+          'Every search we read, four times each from New York. Searches a month are ASINsight’s weekly Amazon figure scaled to a month and by our calibration; the two brand searches have no report anywhere we could reach and are marked assumed. Organic rank is the best position of any of these listings in our reads. Cost per click is Amazon’s own suggested exact bid. Ad spend is modelled.',
+      },
+      adKeywordsTable(KALA_AD_KEYWORDS, KALA_AD_KEYWORDS_TOTAL, KALA_AD.monthlyUsd.central),
+      {
+        type: 'prose',
+        text:
+          'The usual source for this section, Jungle Scout’s per-listing keyword data, did not answer on the day of the read, so the footprint is our own: twelve searches, each read four times. Two brand searches carried an ad every time and nothing else did. Pricing them needs the number of searches, which nobody we could reach publishes for “swedish dream”; the page assumes 6,000 a month for the name and 2,500 for “swedish dream soap”, between one and two times the units sold. At four times that, the line is still under a quarter of a percent of revenue.',
+      },
+      {
+        type: 'channels',
+        items: [
+          {
+            label: 'Amazon Sponsored Products',
+            value: `≈ ${monthUsd(KALA_AD.monthlyUsd.central)} a month, ${linePct(KALA_AD.ratePct.central)} of revenue — modelled`,
+            counted: 'An ad on 2 of 12 searches read, both the brand’s name, in 4 of 4 reads each from New York',
+            flag: true,
+            note: `Searches (assumed for both) × the click rate for the sponsored slot seen, averaged over the reads, × Amazon’s suggested exact bid; range ${kalaBand(KALA_AD.monthlyUsd)}. The click rates were measured on six real ad accounts, none in this category.`,
+          },
+        ],
+        note: 'Off Amazon, no ad libraries were read for Kala; its site shows no paid Google search keywords in any month DataForSEO holds.',
+      },
+      {
+        type: 'table',
+        id: 'ad-spend',
+        caption: 'Ad spend',
+        columns: ['Line', 'A month', 'Share of revenue', 'Per sale', 'Basis'],
+        noteColumns: [4],
+        rows: [
+          ...KALA_AD.products.map((p) => [p.label, monthUsd(p.monthlyUsd.central), linePct(p.ratePct.central), lineUsd((KALA_COST.price * p.ratePct.central) / 100), `Modelled: ${kalaBand(p.monthlyUsd)}`]),
+          ['Total — the margin line', monthUsd(KALA_AD.monthlyUsd.central), linePct(KALA_AD.ratePct.central), lineUsd(KALA_AD_PER_SALE), `Modelled: ${kalaBand(KALA_AD.monthlyUsd)}`],
+        ],
+        note: 'What the Margin breakdown takes off for Amazon advertising, line for line. Per sale is the share of the $24.90 buy-box price.',
+      },
+
+      { type: 'section', id: 'traffic', title: 'Socials and traffic', group: 'Where demand comes from', asOf: true },
+      {
+        type: 'lede',
+        text: 'A wholesale brand with a small web store; on Amazon it is found by name and on the plain searches for what it is.',
+      },
+      { type: 'links' },
+      {
+        type: 'facts',
+        items: [
+          { label: 'Organic Google visits to kalastyle.com', value: 'About 1,100 a month', note: 'DataForSEO estimate, US, November; 240 ranking keywords, no paid keywords' },
+          { label: 'Referring domains', value: '241', note: 'DataForSEO backlinks; first seen 2019' },
+          { label: 'Total visits', value: 'Not read', note: 'No SimilarWeb access; the public page sits behind a bot wall' },
+          { label: 'Where Amazon shoppers find it', value: 'By name and by plain searches', note: 'Organic #1 on “sea salt soap”, “seaweed soap” and “swedish soap” in our reads' },
+        ],
+      },
+      {
+        type: 'prose',
+        text:
+          'kalastyle.com ranks on Google for its own product names, “swedish dream sea salt soap” among them, and for gift-shop searches such as “mushroom candle” and “sea salt candle”. It does not link to Amazon. On Amazon the brand is found by name and by the plain description of the product, and its listing has held the top of “sea salt soap” long enough to collect 1,349 ratings.',
+      },
+
+      { type: 'section', id: 'brand-owner', title: 'Brand owner', group: 'Who and when', asOf: true },
+      {
+        type: 'facts',
+        items: [
+          { label: 'Company', value: 'Kala Corp.', note: 'Trading as KALASTYLE Soap Co.' },
+          { label: 'Where', value: 'Cranston, Rhode Island', note: 'A 30,000 sq ft building where the soap is made' },
+          { label: 'Family', value: 'Second generation', note: 'Founded by Kate Smith and Lance Gershenhoff; run by Alice and Cleveland' },
+          { label: 'Amazon seller', value: 'None', note: 'Resellers hold every offer measured' },
+          { label: 'Trademarks', value: 'KALASTYLE, SWEDISH DREAM', note: 'Filed by Kala Corp. in 2013 and 2014; status not verified' },
+        ],
+      },
+      {
+        type: 'prose',
+        text:
+          'Kate Smith, a toy inventor, and Lance Gershenhoff, a model maker, met at Hasbro and left to import soaps from old European family makers, before the internet. In the early 2000s they turned to making soap in the USA, and the company says it is one of fewer than ten midsize soap makers left in the country. Their daughter Alice is creative director and runs it with her husband, Cleveland. The “Kala” on Amazon is shared with Kala Brand Music Co, the ukulele maker, which is why the listing’s brand-store link leads to ukuleles. Nobody at Kala has spoken to us: every fact here is from public records and press.',
+      },
+
+      { type: 'section', id: 'to-start', title: 'Test it first', group: 'Build your own', labelled: true, asOf: true },
+      {
+        type: 'lede',
+        text: 'The least you would spend to find out whether a sea salt soap sells, before you commit to a full launch.',
+      },
+      { type: 'validation-strategy' },
+      { type: 'validation-launch', landedHref: '/business/kala/margin/#landed-cost' },
     ],
   },
   'doctor-jupiter': {
